@@ -40,7 +40,7 @@ def dispatch(db, message, state):
     if method == "initialize" and not state.get("negotiated"):
         state["negotiated"] = True
         response["result"] = {"protocolVersion":PROTOCOL,"capabilities":{"tools":{}},
-                              "serverInfo":{"name":"local-synthetic-workspace","version":"0.3.0"}}
+                              "serverInfo":{"name":"local-synthetic-workspace","version":"0.4.0"}}
     elif method == "ping":
         response["result"] = {}
     elif not state.get("ready"):

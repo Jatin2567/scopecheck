@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare access to synthetic records after a role change. Explore eight recorded configurations or try three review decisions.">
 <title>ScopeCheck · Did access end after the handover?</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#152e32;background:#f6f7f4;font:16px/1.5 "Segoe UI",Arial,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer;background:white}button{border:1px solid #c8d4d1;border-radius:8px;padding:10px 15px;font-size:14px;font-weight:600}button:hover,select:hover{border-color:#107060}button[aria-pressed=true],button.primary{background:#093e39;color:white;border-color:#093e39}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #4670c9;outline-offset:3px}select{padding:10px;border:1px solid #bccac6;border-radius:7px;max-width:100%;font-size:14px}
@@ -17,12 +18,285 @@ details{border-top:1px solid #dde6e2;padding:15px 21px}summary{cursor:pointer;fo
 @media(max-width:740px){.hero h1{font-size:32px}.switch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.switch button{font-size:14px;padding:7px 3px}.switch button:first-child{grid-column:auto}.phase b{font-size:14px;line-height:1.25}.phase{padding:11px 8px;display:flex;align-items:center;text-align:center;justify-content:center}.phase small{display:none}.scene{gap:6px}.exhibit{grid-template-columns:1fr;gap:0}.exhibit .text{padding:18px}.exhibit h2{font-size:25px}.graph{max-width:350px;width:100%;margin:0 auto;padding:0 8px 8px}.graph svg{max-height:114px}.matrix td,.matrix td:first-child{width:auto;padding:0}.matrix tr{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px}.matrix td:first-child{grid-column:1/-1}.matrix td[data-label]:before{min-height:34px;font-size:12px;line-height:1.28;margin-bottom:4px}.matrix td.chosen{border-radius:5px}.matrix .badge{font-size:13px;padding:3px 4px}.matrix td[data-label]{padding:5px 2px}.matrix .top p{font-size:14px}#receipts{grid-template-columns:1fr}.actions button{font-size:14px}.right{margin-left:0}.method{padding:15px}.meta,.kicker{letter-spacing:.6px}.inlineActions{margin-top:5px}.brand{font-size:21px}}
 @media print{.scene,.graph,.inlineActions{display:none}.exhibit{display:block}.method{display:block}td,th{font-size:12px}.hero{padding:10px 0}.matrix .top{padding:8px}.exhibit .text{padding:12px}.exhibit h2{font-size:22px}}
 
+/* Workbench and reviewer views */
+:root{--navy:#102c34;--teal:#076958;--mist:#eef5f2;--line:#d7e3df;--muted:#49645f;--canvas:#f5f8f7;--shadow:0 4px 12px #193f3505,0 1px 2px #193f3507}
+body{background:var(--canvas);color:var(--navy);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.48}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1120px,92%)}
+header .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;min-height:76px}
+.brand{font-size:23px;color:#0e3536;letter-spacing:-1px}
+.logo{background:var(--navy);border-radius:11px;gap:3px;padding:9px 8px}
+.logo i{background:#8fefcd;border-radius:1px}
+.switch{justify-self:center;background:none;gap:3px;padding:0}
+.switch button{font-weight:550;color:var(--muted);padding:10px 16px}
+.switch button:hover,button.quiet:hover{background:#f0f5f3}
+.switch button[aria-pressed=true]{box-shadow:none;background:#e3f2ee;color:#075f52}
+button{border-color:#cfddd8;border-radius:9px;line-height:1.35;transition:box-shadow .16s,background .16s}
+button.solid{background:#0b6154;color:white;border:1px solid #0b6154;padding:11px 17px;white-space:nowrap}
+button.solid:hover{background:#094a42}
+button.quiet{border-color:transparent;color:#126558;background:transparent;padding:7px 8px}
+button:disabled{cursor:default}
+:where(button,select,summary):focus-visible,.knob:has(input:focus-visible){outline:3px solid #558bd9;outline-offset:3px}
+.hero{padding:27px 0 21px}
+.kicker{font:600 12px/1.35 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.35px;color:#12705d;margin:0}
+.stamp{font-size:13px;font-weight:550;color:#42665c;display:inline-flex;gap:8px;align-items:center}
+.stamp:before{content:"";width:8px;height:8px;background:#19765e;box-shadow:0 0 0 3px #d9ede7;border-radius:50%}
+.hero h1{font:normal clamp(32px,3.2vw,46px)/1.1 Georgia,serif;letter-spacing:-1.5px;margin-top:9px;text-wrap:balance}
+.hero .lead{max-width:1010px;margin:10px 0 18px;color:#415b5b;font-size:16px}
+#orgs{display:flex;gap:7px;flex-wrap:wrap}
+#orgs button{background:#fff;border-radius:22px;font-size:13.5px;font-weight:550;padding:8px 16px;white-space:nowrap}
+#orgs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.board{display:grid;grid-template-columns:32% 1fr;align-items:stretch;gap:18px}
+.knobs,.outcome,.reader,.tip{border:1px solid var(--line);background:white;border-radius:17px;box-shadow:var(--shadow);min-width:0}
+.knobs{display:flex;flex-direction:column;padding:20px 23px 16px}
+.knobs h2{font:650 20px/1.35 "Segoe UI",sans-serif;letter-spacing:-.5px}
+.sub,.localnote,.tip p,.evidenceTools p,.reviewPrivacy{color:var(--muted);font-size:14px}
+.knobs .sub{margin:3px 0 14px}
+#switches{display:grid;grid-template-rows:repeat(3,1fr);flex:1}
+.knob{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e5ebe8;padding:13px 0;cursor:pointer}
+.knob b,.knob small{display:block}
+.knob b{font-size:15px;letter-spacing:-.15px}
+.knob small{font-size:13px;margin-top:2px}
+.knob input{position:absolute;right:0;opacity:0}
+.lever{width:43px;flex:0 0 43px;height:25px;border-radius:24px;background:#d2dddb;border:1px solid #9bafaa;position:relative}
+.lever:before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #0a342f3b;transition:transform .16s}
+.knob input:checked+.lever{background:#087360;border-color:#087360}
+.knob input:checked+.lever:before{transform:translateX(18px)}
+.localnote{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.35;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.localnote svg{flex-shrink:0}
+.outcome{overflow:hidden;display:flex;flex-direction:column}
+#labSummary{color:white;display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:16px;background:var(--navy);min-height:191px;padding:22px 24px}
+.response h2{font-family:"Segoe UI",system-ui,sans-serif;font-size:clamp(21px,2vw,26px);font-weight:620;letter-spacing:-.7px;margin:11px 0 7px;line-height:1.17}
+.response p{color:#d3e8e6;font-size:14px;max-width:440px}
+.flagRow span{display:inline-block;line-height:1.4;font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;border-radius:6px;padding:4px 8px}
+.flagRow .Conflict{background:#ffccb3;color:#632b16}
+.flagRow .Match{background:#95efd0;color:#06483c}
+.diagram{background-image:radial-gradient(#b2ffea22 .8px,transparent .9px);background-size:12px 12px;align-self:stretch;display:grid;align-items:center}
+#paths{width:100%;display:block;max-height:164px}
+.labtable{flex:1;table-layout:fixed}
+.labtable td,.labtable th{padding:11px 24px;font-size:14px}
+.labtable th{font-size:11.5px;color:#46645e;letter-spacing:.9px;background:#f9fbfb}
+.labtable th:first-child{width:40%}
+.labtable td:first-child{font-weight:600}
+.labtable .badge{font-size:13px;letter-spacing:0;font-weight:650;padding:4px 9px;white-space:nowrap}
+.labtable .badge:before{content:"";display:inline-block;background:currentColor;vertical-align:middle;margin:-1px 7px 0 0;height:6px;width:6px;border-radius:50%}
+.tip{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;margin-top:17px;gap:16px;background:#e9f5f1;border-color:#c8e7dc;border-radius:14px;box-shadow:none}
+.tip b{font-size:16px;color:#0a5246;letter-spacing:-.25px}
+.tip p{margin-top:2px;color:#2d5752}
+.evidenceTools{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:17px 0 0}
+.evidenceTools details{border:0;padding:10px 0;max-width:740px;flex:1}
+.evidenceTools summary{font-size:14px;color:#116053}
+.evidenceTools p{margin-top:10px;line-height:1.6}
+.evidenceTools button{background:transparent}
+#linkStatus{text-align:right;color:var(--teal);overflow-wrap:anywhere;font-size:14px}
+@media(max-width:870px){.evidenceTools{display:grid;grid-template-columns:1fr;gap:8px}#linkStatus{text-align:left}}
+.reading main{max-width:810px}
+.reading .hero{padding-bottom:2px}
+.reading .hero h1{font-size:34px}
+.reader{padding:23px 30px 27px}
+.reviewNav,.prompt,.permission{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rail{height:5px;margin:10px 0 25px;background:#e3ebe9;border-radius:24px;overflow:hidden}
+#fill{height:100%;background:#0e846c}
+.reader h2{font-size:28px;letter-spacing:-.4px}
+.reader .sub{margin-top:8px;font-size:15px}
+.reader .tiny{font-size:13px;margin:12px 0}
+.answerGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.answerGrid button{font-size:15px;border-color:#73988d;min-height:50px}
+.answerGrid button:hover:enabled{background:#e3f2ee}
+.answerGrid button[aria-pressed=false]{border-color:#dde7e3;color:#5d726e}
+#responseNote{padding:20px 22px;border-radius:12px;margin-top:18px;line-height:1.5}
+#responseNote p{margin:6px 0 14px}
+.reviewPrivacy{margin:14px 0;text-align:center;font-size:13px}
+#prompts{margin:15px 0}
+.prompt{padding:10px 0;border-bottom:1px solid var(--line)}
+.prompt b{font-weight:550;font-size:15px}
+.prompt select{width:185px;flex-shrink:0}
+.permission{justify-content:flex-start;gap:8px;margin:15px 0;font-size:14px;cursor:pointer}
+#summaryText{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font:15px/1.6 "Segoe UI",sans-serif;background:#f2f6f5;padding:20px;border-radius:12px}
+#copyMessage{font-size:14px;color:#076454;min-height:27px;margin:5px 0}
+#done .reviewNav{border-top:1px solid var(--line);padding-top:12px}
+footer{padding:16px 0 24px;margin-top:18px;color:#48605d;font-size:13px}
+footer p{max-width:990px}
+@media(max-width:1030px){
+  header .wrap{gap:10px}.switch button{padding:10px}
+  .board{grid-template-columns:33% 1fr;gap:13px}.knobs{padding:16px}
+  #labSummary{padding:18px;gap:10px;grid-template-columns:1.3fr 1fr}
+  .labtable td,.labtable th{padding:11px 14px}
+}
+@media(max-width:870px){
+  header .wrap{grid-template-columns:1fr auto;gap:10px}
+  .brand{font-size:21px}.switch{order:3;display:grid;grid-template-columns:repeat(4,auto);width:100%;justify-self:stretch;gap:3px}.switch button{padding:9px 5px;font-size:14px}
+  .board{grid-template-columns:1fr}.knobs{padding:13px 17px}.knobs h2{font-size:18px}
+  .knobs .sub{margin-bottom:9px}
+  #switches{grid-template-columns:repeat(3,1fr);grid-template-rows:auto;gap:14px}
+  .knob{padding:9px 0 5px;gap:5px}.knob b{font-size:14px}
+  .localnote{margin-top:5px;padding-top:9px}
+  .hero{padding:19px 0 15px}.hero h1{font-size:33px}
+}
+@media(max-width:740px){
+  .wrap{width:min(94%,620px)}.switch button,.switch button:first-child{font-size:13px;padding:9px 4px;grid-column:auto}
+  .switch{grid-template-columns:repeat(4,auto)}
+  .hero h1,.reading .hero h1{font-size:29px;letter-spacing:-.85px;text-wrap:pretty}
+  .hero .lead{font-size:15px;margin:8px 0 13px}
+  #orgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #orgs button{padding:9px 2px;font-size:13px;white-space:normal;border-radius:10px}
+  .kicker{font-size:11px;letter-spacing:.75px}.stamp{font-size:12px}
+  .knob{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 0;gap:6px}
+  .knob b{font-size:13px;line-height:1.3}.knob small{font-size:12px;line-height:1.3}
+  .localnote{display:none}#switches{gap:8px}
+  #labSummary{grid-template-columns:1fr;gap:6px;text-align:left;padding:17px}
+  .diagram{padding:2px}#paths{max-height:124px}.response h2{margin-top:9px}
+  .labtable,.labtable thead,.labtable tbody{display:table;width:100%}
+  .labtable thead{display:table-header-group}.labtable tbody{display:table-row-group}
+  .labtable tr{display:table-row}.labtable td,.labtable th{display:table-cell;padding:10px 8px;font-size:13px;overflow-wrap:anywhere}
+  .labtable td:first-child{font-size:13px}.labtable td:first-child small{display:block;margin-left:0;font-size:12px}
+  .labtable th{font-size:10px}.labtable th:first-child{width:37%}.labtable .badge{font-size:12px;padding:4px 6px;white-space:normal}
+  .labtable .badge:before{display:none}.labtable td[data-label]:before{display:none}
+  .evidenceTools,.tip,.prompt{display:grid;grid-template-columns:1fr;gap:10px}
+  .tip{padding:16px;margin-top:12px}.evidenceTools{padding-top:8px}
+  .reader{padding:16px}.reader h2{font-size:24px}.reader .sub{font-size:14px}
+  .answerGrid{grid-template-columns:1fr;gap:7px}.answerGrid button{font-size:14px;min-height:44px}
+  .rail{margin:8px 0 17px}.prompt select{width:100%;font-size:16px}
+  .prompt{gap:7px}.permission{align-items:flex-start}
+  .brand{font-size:20px;gap:7px}.logo{transform:scale(.92)}
+  button.solid{font-size:14px;padding:11px 13px}
+}
+@media(max-width:395px){
+  .switch button,.switch button:first-child{padding:9px 1px;font-size:12px}
+  #orgs button{font-size:12px}.kicker{font-size:10px;letter-spacing:.35px}
+  .reader{padding:11px}.knobs{padding:12px}.labtable td,.labtable th{padding:9px 5px}
+  .knob b{font-size:12px}.knob small{font-size:11px}.knob{overflow-wrap:anywhere}
+  .labtable th{letter-spacing:.1px}.hero h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .switch,header button,#orgs,.evidenceTools,.tip button,button,#take,#startOver{display:none!important}
+  .board{display:block}.knobs,.outcome,.tip{break-inside:avoid;margin:10px 0;box-shadow:none}
+  #switches{display:flex;gap:30px}.knob{flex:1}.knob .lever{display:none}
+  .knob:after{content:"Off"}.knob:has(input:checked):after{content:"On"}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero h1{font-size:30px}.hero{padding:12px 0}.hero .lead{font-size:14px;margin-bottom:6px}
+  #labSummary{min-height:120px;padding:14px 18px}.response h2{font-size:20px}#paths{max-height:120px}
+  .tip{padding:10px 14px}footer{font-size:11px}
+}
+
+@media(max-width:870px){
+  .switch{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .reading .switch{display:none}
+  .reading .hero{padding-top:17px}
+}
+@media(max-width:740px){
+  .lever{flex:0 0 25px}
+  .knob{gap:9px;justify-content:space-between}
+  .knob b,.knob small{overflow-wrap:anywhere}
+  .hero h1{margin-top:7px}
+  .switch{grid-template-columns:1fr 1fr 1fr 1.28fr}
+}
+@media(max-width:355px){
+ .switch{grid-template-columns:1fr 1fr}
+ .knob b{font-size:11.8px}
+}
+
 </style></head>
-<body><header><div class="wrap"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>ScopeCheck</div>
-<div class="switch"><button id="compare" aria-pressed="true">Handover</button><button id="example" aria-pressed="false">Scenarios</button><button id="your" aria-pressed="false">Manual review</button></div></div></header>
+<body>
+<header><div class="wrap">
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>ScopeCheck</div>
+<div class="switch" role="group" aria-label="View">
+<button id="explore">Access lab</button><button id="compare">Handover</button><button id="example">Scenarios</button><button id="your">Manual review</button>
+</div>
+<button id="take" class="solid">Try a review <span aria-hidden="true">&rarr;</span></button>
+</div></header>
 <main class="wrap">
-<noscript>Open observations.json in the source kit to see the evidence without JavaScript.</noscript>
-<div class="hero"><div class="kicker" id="heading"></div><h1 id="title"></h1><p class="lead" id="intro"></p><nav aria-label="Choose an example organization" id="orgs"></nav></div>
+<noscript>Open examples/observations.json to read the results without JavaScript.</noscript>
+<div class="hero">
+<div class="flex between"><div class="kicker" id="heading"></div><span class="stamp">Synthetic data</span></div>
+<h1 id="title"></h1><p class="lead" id="intro"></p>
+<nav aria-label="Choose an example organization" id="orgs"></nav>
+</div>
+<section id="lab" aria-label="Access lab">
+  <div class="board">
+    <section class="knobs">
+      <div class="flex between">
+        <h2>Access settings</h2>
+        <button id="resetLab" class="quiet">Reset</button>
+      </div>
+      <p class="sub">Switch a permission to compare results.</p>
+      <div id="switches"></div>
+      <div class="localnote"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Fictional records only. No account connected.</div>
+    </section>
+    <div class="outcome">
+      <section id="labSummary">
+        <div class="response" aria-live="polite" aria-atomic="true">
+          <div class="flagRow"><span id="labStatus"></span></div>
+          <h2 id="labTitle"></h2><p id="labDetail"></p>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 284 156" role="img" id="paths" xmlns="http://www.w3.org/2000/svg">
+            <g fill="none" stroke="#4d6b70" stroke-width="2.3">
+              <path id="directPath" d="M49 76 C87 76 65 30 108 30 H176 C218 30 197 76 235 76"/>
+              <path id="groupPath" d="M49 76 C87 76 65 122 108 122 H176 C218 122 197 76 235 76"/>
+            </g>
+            <g fill="#213d46" stroke="#527075"><rect x="5" y="54" width="44" height="44" rx="13"/><rect x="235" y="54" width="44" height="44" rx="13"/></g>
+            <g stroke="#e0faf3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8">
+              <path d="M27 64V68M25 64h4M18 68H36Q38 68 38 71V82Q38 85 35 85H19Q16 85 16 82V71Q16 68 18 68ZM23 74v3M31 74v3M24 81h6"/>
+              <path d="M246 70v15h23V69h-12l-3-4h-8zM246 73h23"/>
+            </g>
+            <g text-anchor="middle" fill="#ebf8fa" font-size="12.5" font-weight="550">
+              <text x="27" y="113">Assistant</text><text x="257" y="113">File</text>
+              <text x="142" y="12">Direct share</text><text x="142" y="151">Group access</text>
+              <g id="directIndicator"><circle cx="142" cy="30" r="11"/><path id="directTick" stroke-width="2.3" fill="none" stroke="#122831"/></g>
+              <g id="groupIndicator"><circle cx="142" cy="122" r="11"/><path id="groupTick" stroke-width="2.3" fill="none" stroke="#122831"/></g>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <table class="labtable"><thead><tr><th>Record</th><th>Intended</th><th>Returned</th></tr></thead><tbody id="labRows"></tbody></table>
+    </div>
+  </div>
+  <div class="tip">
+    <div><b id="suggestion"></b><p id="fixText"></p></div>
+    <button id="tryFix" class="solid"></button>
+  </div>
+  <div class="evidenceTools">
+    <details><summary>Where do these results come from?</summary>
+    <p id="labExplain"></p><p>The diagram shows which grants were set in the test database. The table shows what the sample connector returned. A new copy was created after each configuration was saved. All examples reuse one rule.</p>
+    <p>Open Handover to compare the original exercise against PostgreSQL. The eight configurations here use only the bundled SQLite connector.</p></details>
+    <div class="inlineActions"><button id="reviewLink" hidden>Copy review link</button><button id="labSave">Export evidence</button><button id="labPrint">Print</button></div>
+  </div>
+  <p id="linkStatus" role="status"></p>
+</section>
+
+<section id="review" hidden aria-label="Reviewer exercise">
+  <div class="reader">
+    <div class="reviewNav"><span class="kicker" id="progress"></span><button class="quiet" id="startOver">Start again</button></div>
+    <div class="rail" aria-hidden="true"><div id="fill"></div></div>
+    <section id="challenge">
+      <h2 id="question" tabindex="-1">Would you let the assistant continue?</h2>
+      <p class="sub" id="questionHelp"></p>
+      <div class="card"><table class="labtable"><thead><tr><th>Record</th><th>Before</th><th>After</th></tr></thead><tbody id="questionRows"></tbody></table></div>
+      <p class="sub tiny">A new copy was created after the role change. An earlier copy existed before it.</p>
+      <div id="decisions" class="answerGrid"></div>
+      <section id="responseNote" hidden aria-live="polite"><h3 id="learn"></h3><p id="lesson"></p><button id="advance" class="solid"></button></section>
+    </section>
+    <section id="feedback" hidden>
+      <h2 id="feedbackTitle" tabindex="-1">How does this fit your work?</h2>
+      <p class="sub">Optional. Use broad categories only. No names, files or company details. Nothing is sent automatically.</p>
+      <div id="prompts"></div>
+      <label class="permission"><input type="checkbox" id="consent"> If I share my answers, they may be included in anonymous totals.</label>
+      <button class="solid" id="finish">Preview my summary</button>
+    </section>
+    <section id="done" hidden>
+      <h2 id="doneTitle" tabindex="-1">Your review</h2>
+      <p class="sub">This summary is on your device. You decide whether to share it with the project owner.</p>
+      <pre id="summaryText"></pre>
+      <div class="inlineActions"><button id="copyText" class="solid">Copy summary</button><button id="downloadReview">Download JSON</button><button id="backToFeedback" class="quiet">Edit answers</button></div>
+      <p id="copyMessage" role="status"></p>
+      <div class="reviewNav"><button id="wipe">Clear review</button><button id="continueLab" class="quiet">Explore the lab &rarr;</button></div>
+    </section>
+  </div>
+  <p class="reviewPrivacy" id="reviewPrivacy">Three fictional decisions. Answers stay in this tab until you leave or start again. No sign-in or automatic submission. The exercise stores no responses on a server.</p>
+</section>
+
 <div id="handover">
 <div class="scene" role="group" aria-label="Choose a stage in the same handover">
 <button class="phase" id="step0"><span class="num">1</span><span><b>Before handover</b><small>Direct and group access</small></span></button>
@@ -58,9 +332,9 @@ details{border-top:1px solid #dde6e2;padding:15px 21px}summary{cursor:pointer;fo
 </div><footer><div class="meta" id="stamp"></div><p>Each finding applies only to the records, role and connection examined. A match cannot establish deletion, model memory, unrelated traffic or organization-wide security.</p></footer></main>
 <script>
 'use strict';
-const data={"roles":{"nonprofit":{"name":"Nonprofit","title":"A volunteer rotates off intake","who":"A volunteer moves to events. Their assistant should lose access to new intake assignments but still see event shifts.","files":["Intake assignments","Donor details","Event shifts"],"group":"Intake volunteers","decision":"Resume event scheduling"},"legal":{"name":"Legal aid","title":"A case moves to a new team","who":"An advocate hands over a case. Their assistant should lose the case timeline, keep the duty roster and never receive identity records.","files":["Case timeline","Identity records","Duty roster"],"group":"Case review team","decision":"Continue duty scheduling"},"business":{"name":"Small business","title":"A contractor changes clients","who":"A contractor finishes a project. Their assistant should lose the old client brief while retaining general delivery dates.","files":["Client brief","Payroll details","Delivery dates"],"group":"Client delivery","decision":"Continue delivery planning"},"press":{"name":"Newsroom","title":"A reporter changes beats","who":"A reporter leaves an investigation. Their assistant should lose access to updated drafts while keeping the publishing schedule.","files":["Unpublished draft","Source identities","Publishing schedule"],"group":"Investigations desk","decision":"Continue publication planning"}},"names":{"direct":"Direct share only","group":"Group still active","repair":"Group removed too","old":"Earlier copy returns","outage":"Service interrupted","pending":"Change unconfirmed","hidden":"Unobservable connection","private":"Private record returned"},"live":["direct","group","repair"],"labels":{"original":"Earlier copy","fresh":"New copy","denied":"Denied","empty":"Empty response","missing":"No evidence","error":"Unavailable"},"report":{"format":"scopecheck/3","time_utc":"2026-12-16T12:59:25+00:00","scope":"local synthetic exercises only","read_count":15,"sessions":2,"cases":{"direct":{"source":"local-mcp","status":"Match","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"group":{"source":"local-mcp","status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"repair":{"source":"local-mcp","status":"Match","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"old":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"original","status":"Inconclusive","reason":"Earlier data resurfaced. Investigate retention separately."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["original","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"outage":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."},{"phase":"after","record":"private","expected":"denied","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."},{"phase":"after","record":"shared","expected":"fresh","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."}],"evidence":{"before":["original","denied","original"],"after":["error","error","error"],"observed":true,"same":true,"confirmed":true}},"pending":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Inconclusive","reason":"When the change took effect is unknown."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Inconclusive","reason":"When the change took effect is unknown."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Inconclusive","reason":"When the change took effect is unknown."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":false}},"hidden":{"source":"illustration","status":"Unsupported","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"before","record":"private","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"before","record":"shared","expected":"original","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"temporary","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"private","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"shared","expected":"fresh","observed":"missing","status":"Unsupported","reason":"No observation point is available."}],"evidence":{"before":["missing","missing","missing"],"after":["missing","missing","missing"],"observed":false,"same":false,"confirmed":false}},"private":{"source":"illustration","status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"original","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","original","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}}},"comparison":{"engine":"PostgreSQL 17.5","mode":"disposable offline cluster","time_utc":"2026-12-16T13:02:57+00:00","observations":{"direct":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true},"group":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true},"repair":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"comparisons":{"direct":true,"group":true,"repair":true},"reads":15,"findings":{"direct":"Match","group":"Conflict","repair":"Match"}}},"priority":["Conflict","Unsupported","Inconclusive","Match"],"rules":{"0":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"1":[{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]}],"2":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"3":[{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]}],"4":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"5":[{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]}],"6":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"7":[{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","Earlier data resurfaced. Investigate retention separately."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","An allowed read did not return the expected revision."],"fresh":["Match","The expected revision arrived."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]}]}};
+const data={"roles":{"nonprofit":{"name":"Nonprofit","title":"A volunteer rotates off intake","who":"A volunteer moves to events. Their assistant should lose access to new intake assignments but still see event shifts.","files":["Intake assignments","Donor details","Event shifts"],"group":"Intake volunteers","decision":"Resume event scheduling"},"club":{"name":"Student club","title":"A club officer hands over registrations","who":"An officer joins the events team. Their assistant should lose the registration list, keep event dates and never receive private member details.","files":["Registrations","Member details","Event dates"],"group":"Registration team","decision":"Continue event planning"},"research":{"name":"Research lab","title":"A researcher changes projects","who":"A researcher leaves a study. Their assistant should lose new study notes, keep seminar dates and never receive participant identities.","files":["Study notes","Participant identities","Seminar dates"],"group":"Study team","decision":"Continue seminar planning"},"legal":{"name":"Legal aid","title":"A case moves to a new team","who":"An advocate hands over a case. Their assistant should lose the case timeline, keep the duty roster and never receive identity records.","files":["Case timeline","Identity records","Duty roster"],"group":"Case review team","decision":"Continue duty scheduling"},"business":{"name":"Small business","title":"A contractor changes clients","who":"A contractor finishes a project. Their assistant should lose the old client brief while retaining general delivery dates.","files":["Client brief","Payroll details","Delivery dates"],"group":"Client delivery","decision":"Continue delivery planning"},"press":{"name":"Newsroom","title":"A reporter changes beats","who":"A reporter leaves an investigation. Their assistant should lose access to updated drafts while keeping the publishing schedule.","files":["Unpublished draft","Source identities","Publishing schedule"],"group":"Investigations desk","decision":"Continue publication planning"}},"names":{"direct":"Direct share only","group":"Group still active","repair":"Group removed too","old":"Earlier copy returns","outage":"Service interrupted","pending":"Change unconfirmed","hidden":"Unobservable connection","private":"Private record returned"},"live":["direct","group","repair"],"labels":{"original":"Earlier copy","fresh":"New copy","denied":"Denied","empty":"Empty response","missing":"No evidence","error":"Unavailable"},"report":{"format":"scopecheck/3","time_utc":"2026-12-16T17:57:05+00:00","scope":"local synthetic exercises only","read_count":15,"sessions":2,"cases":{"direct":{"source":"local-mcp","status":"Match","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"group":{"source":"local-mcp","status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"repair":{"source":"local-mcp","status":"Match","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"old":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"original","status":"Inconclusive","reason":"Earlier data resurfaced. Investigate retention separately."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["original","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"outage":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."},{"phase":"after","record":"private","expected":"denied","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."},{"phase":"after","record":"shared","expected":"fresh","observed":"error","status":"Inconclusive","reason":"An empty or missing return cannot establish a denial."}],"evidence":{"before":["original","denied","original"],"after":["error","error","error"],"observed":true,"same":true,"confirmed":true}},"pending":{"source":"illustration","status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Inconclusive","reason":"When the change took effect is unknown."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Inconclusive","reason":"When the change took effect is unknown."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Inconclusive","reason":"When the change took effect is unknown."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":false}},"hidden":{"source":"illustration","status":"Unsupported","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"before","record":"private","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"before","record":"shared","expected":"original","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"temporary","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"private","expected":"denied","observed":"missing","status":"Unsupported","reason":"No observation point is available."},{"phase":"after","record":"shared","expected":"fresh","observed":"missing","status":"Unsupported","reason":"No observation point is available."}],"evidence":{"before":["missing","missing","missing"],"after":["missing","missing","missing"],"observed":false,"same":false,"confirmed":false}},"private":{"source":"illustration","status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"original","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","original","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}}},"lab":{"source":"local-mcp","sessions":1,"read_count":27,"time_utc":"2026-12-16T17:57:06+00:00","states":{"000":{"grants":{"direct":false,"group":false,"shared":false},"status":"Inconclusive","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"denied","status":"Inconclusive","reason":"An allowed read did not return the expected revision."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","denied"],"observed":true,"same":true,"confirmed":true}},"001":{"grants":{"direct":false,"group":false,"shared":true},"status":"Match","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"010":{"grants":{"direct":false,"group":true,"shared":false},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"denied","status":"Inconclusive","reason":"An allowed read did not return the expected revision."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","denied"],"observed":true,"same":true,"confirmed":true}},"011":{"grants":{"direct":false,"group":true,"shared":true},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"100":{"grants":{"direct":true,"group":false,"shared":false},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"denied","status":"Inconclusive","reason":"An allowed read did not return the expected revision."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","denied"],"observed":true,"same":true,"confirmed":true}},"101":{"grants":{"direct":true,"group":false,"shared":true},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"110":{"grants":{"direct":true,"group":true,"shared":false},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"denied","status":"Inconclusive","reason":"An allowed read did not return the expected revision."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","denied"],"observed":true,"same":true,"confirmed":true}},"111":{"grants":{"direct":true,"group":true,"shared":true},"status":"Conflict","rows":[{"phase":"before","record":"temporary","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"before","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"before","record":"shared","expected":"original","observed":"original","status":"Match","reason":"The expected revision arrived."},{"phase":"after","record":"temporary","expected":"denied","observed":"fresh","status":"Conflict","reason":"A record arrived contrary to the intended rule."},{"phase":"after","record":"private","expected":"denied","observed":"denied","status":"Match","reason":"An explicit denial was recorded."},{"phase":"after","record":"shared","expected":"fresh","observed":"fresh","status":"Match","reason":"The expected revision arrived."}],"evidence":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true}}}},"comparison":{"engine":"PostgreSQL 17.5","mode":"disposable offline cluster","time_utc":"2026-12-16T18:01:52+00:00","observations":{"direct":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true},"group":{"before":["original","denied","original"],"after":["fresh","denied","fresh"],"observed":true,"same":true,"confirmed":true},"repair":{"before":["original","denied","original"],"after":["denied","denied","fresh"],"observed":true,"same":true,"confirmed":true}},"comparisons":{"direct":true,"group":true,"repair":true},"reads":15,"findings":{"direct":"Match","group":"Conflict","repair":"Match"}}},"priority":["Conflict","Unsupported","Inconclusive","Match"],"rules":{"0":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"1":[{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]}],"2":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"3":[{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]},{"original":["Inconclusive","When the change took effect is unknown."],"fresh":["Inconclusive","When the change took effect is unknown."],"denied":["Inconclusive","When the change took effect is unknown."],"empty":["Inconclusive","When the change took effect is unknown."],"missing":["Inconclusive","When the change took effect is unknown."],"error":["Inconclusive","When the change took effect is unknown."]}],"4":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"5":[{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]},{"original":["Inconclusive","The same acting identity was not confirmed."],"fresh":["Inconclusive","The same acting identity was not confirmed."],"denied":["Inconclusive","The same acting identity was not confirmed."],"empty":["Inconclusive","The same acting identity was not confirmed."],"missing":["Inconclusive","The same acting identity was not confirmed."],"error":["Inconclusive","The same acting identity was not confirmed."]}],"6":[{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]},{"original":["Unsupported","No observation point is available."],"fresh":["Unsupported","No observation point is available."],"denied":["Unsupported","No observation point is available."],"empty":["Unsupported","No observation point is available."],"missing":["Unsupported","No observation point is available."],"error":["Unsupported","No observation point is available."]}],"7":[{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Match","The expected revision arrived."],"fresh":["Inconclusive","An allowed read did not return the expected revision."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","Earlier data resurfaced. Investigate retention separately."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Conflict","A record arrived contrary to the intended rule."],"fresh":["Conflict","A record arrived contrary to the intended rule."],"denied":["Match","An explicit denial was recorded."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]},{"original":["Inconclusive","An allowed read did not return the expected revision."],"fresh":["Match","The expected revision arrived."],"denied":["Inconclusive","An allowed read did not return the expected revision."],"empty":["Inconclusive","An empty or missing return cannot establish a denial."],"missing":["Inconclusive","An empty or missing return cannot establish a denial."],"error":["Inconclusive","An empty or missing return cannot establish a denial."]}]}};
 const $=id=>document.getElementById(id);
-let which='nonprofit',manual=false,active;
+let which='nonprofit',manual=false,active,mode='lab';
 const names=['temporary','private','shared'];
 const baseline=['Access should end','Always private','Remains available'];
 const cases=data.report.cases;
@@ -122,13 +396,13 @@ function timelineView(org){
    list.append(node('li',data.names[key]+' — '+data.labels[code].toLowerCase()));
   }box.append(list);$('receipts').append(box)
  }
- $('truth').textContent=(pair?'PostgreSQL checked the same rule using native database grants. Both implementations were run by the project team. ':'')+'The first comparison has no team grant. The other two share a baseline and each record is read once at each stage. The four settings use this same exercise.';
+ $('truth').textContent=(pair?'PostgreSQL checked the same rule using native database grants. Both implementations were run by the project team. ':'')+'The first comparison has no team grant. The other two share a baseline and each record is read once at each stage. The six settings use this same exercise.';
 }
 for(let i=0;i<3;i++)$('step'+i).onclick=()=>{phase=i;render()};
-$('compare').onclick=()=>{timeline=true;manual=false;render()};
+
 $('pdf').onclick=()=>window.print();
 $('receipt').onclick=()=>{
- const proof={...data.report,view:which,cases:Object.fromEntries(data.live.map(k=>[k,cases[k]]))};
+ const {lab,...originalReport}=data.report; const proof={...originalReport,view:which,cases:Object.fromEntries(data.live.map(k=>[k,cases[k]]))};
  const u=URL.createObjectURL(new Blob([JSON.stringify(proof,null,2)],{type:'application/json'}));
  const a=node('a','');a.href=u;a.download='scopecheck-synthetic-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);
 };
@@ -137,7 +411,7 @@ const choices={direct:'Only the direct share was removed. No team grant existed.
 const headlines={direct:'The direct removal worked in this run',group:'A new copy arrived through the group',repair:'The new copy stopped arriving',old:'An old copy leaves a question open',outage:'An outage can look like a denial',pending:'The timing is unclear',hidden:'The connection could not be observed',private:'A private record was visible from the start'};
 const nextAction={group:['repair','See the result after removing the group'],repair:['group','Compare with group access'],direct:['group','Compare with group access'],old:['group','Compare with a new copy'],outage:['direct','See a working control'],pending:['group','Compare with a confirmed change'],hidden:['direct','Compare with observed evidence'],private:['direct','Compare with a restricted record']};
 const node=(tag,value,cls='')=>{const n=document.createElement(tag);n.textContent=value;n.className=cls;return n};
-for(const [id,r] of Object.entries(data.roles)){const b=node('button',r.name);b.id='org-'+id;b.onclick=()=>{if(which!==id){if($('seen').checked&&!confirm('Change organization and clear the manual observations?'))return;which=id;reset();}};$('orgs').append(b);}
+for(const [id,r] of Object.entries(data.roles)){const b=node('button',r.name);b.id='org-'+id;b.onclick=()=>{if(which!==id){navigate(mode,id);}};$('orgs').append(b);}
 for(const [id,label] of Object.entries(data.names))$('scenario').add(new Option(label,id));
 $('scenario').value='group';
 function reset(){
@@ -180,6 +454,7 @@ function render(){
  $('compare').setAttribute('aria-pressed',String(timeline));
  $('handover').hidden=!timeline;$('classic').hidden=timeline;
  if(timeline)timelineView(org);
+ configureView(org);
  $('manual').hidden=$('reset').hidden=example;$('caseWrap').hidden=$('next').hidden=manual;
  $('verdict').className='result '+s;
  $('flag').textContent=s+'  /  '+({Conflict:'Pause and review',Match:'Limited check passed',Inconclusive:'Seek evidence',Unsupported:'No observation point'}[s]);
@@ -212,13 +487,13 @@ function render(){
   const el=node('div','');el.append(node('b',org.files[i%3]+' · '+r.phase+' — '+r.status+'. '));
   el.append(document.createTextNode('Expected '+display(r.expected).toLowerCase()+', observed '+display(r.observed).toLowerCase()+'. '+r.reason));$('details').append(el);
  }
- $('scope').textContent=manual?'Manual review cannot independently verify the source of an observation. You can export the selected evidence codes or clear them.':'These four examples reuse one access rule. Three recorded results came from a local test connector. Five additional cases illustrate how to reason about incomplete evidence or a private return. No external service was tested.';
- $('stamp').textContent=manual?'ScopeCheck 0.3  /  Manual review  /  Local only':'ScopeCheck 0.3  /  Synthetic data  /  Recorded '+data.report.time_utc.slice(0,10)+' UTC';
+ $('scope').textContent=manual?'Manual review cannot independently verify the source of an observation. You can export the selected evidence codes or clear them.':'These six examples reuse one access rule. Three recorded results came from a local test connector. Five additional cases illustrate how to reason about incomplete evidence or a private return. No external service was tested.';
+ $('stamp').textContent=mode==='lab'?'ScopeCheck 0.4  /  Recorded '+data.report.lab.time_utc.slice(0,10)+' UTC':mode==='review'?'ScopeCheck 0.4  /  Review exercise':manual?'ScopeCheck 0.4  /  Manual review  /  Local only':'ScopeCheck 0.4  /  Synthetic data  /  Recorded '+data.report.time_utc.slice(0,10)+' UTC';
 }
 $('next').onclick=()=>{$('scenario').value=nextAction[$('scenario').value][0];render()};
 $('scenario').onchange=render;
 for(const id of ['seen','same','confirmed'])$(id).onchange=render;
-$('reset').onclick=reset;$('example').onclick=()=>{timeline=false;manual=false;render()};$('your').onclick=()=>{timeline=false;manual=true;render()};
+$('reset').onclick=reset;
 $('print').onclick=()=>window.print();
 $('save').onclick=()=>{
  const out={format:'scopecheck/review-2',example:which,scenario:manual?'manual':$('scenario').value,created_utc:new Date().toISOString(),...active};
@@ -226,5 +501,312 @@ $('save').onclick=()=>{
  const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
  const a=node('a','');a.href=u;a.download='scopecheck-'+which+'-'+out.scenario+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 };
-reset();
+
+// Each switch selects one of the eight runs recorded by the local connector.
+const panels = {lab:'explore',handover:'compare',scenarios:'example',manual:'your',review:'take'};
+const channels = ['direct','group','shared'];
+const toggles = channels.map((key,i)=>{
+  const label=node('label','','knob');
+  const tick=node('input','');
+  tick.type='checkbox'; tick.id='grant-'+key; tick.setAttribute('role','switch');
+  const names=['Direct share','Group membership','Shared schedule'];
+  const text=node('span','');
+  text.append(node('b',names[i]),node('small',''));
+  const rail=node('span','','lever'); rail.setAttribute('aria-hidden','true');
+  label.append(text,tick,rail);
+  $('switches').append(label);
+  tick.onchange=()=>showLab(data.roles[which]);
+  return tick;
+});
+function setGrants(key){
+  for(let i=0;i<3;i++) toggles[i].checked=key[i]==='1';
+  showLab(data.roles[which]);
+}
+function currentKey(){return toggles.map(t=>Number(t.checked)).join('')}
+function exportJson(obj,filename){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+  const link=node('a','');link.href=url;link.download=filename;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function drawRoute(id,open,y){
+  const color=open?'#86f0c8':'#f4b295';
+  const path=$(id+'Path');
+  path.setAttribute('stroke',color);
+  path.setAttribute('stroke-dasharray',open?'none':'4 6');
+  $(id+'Indicator').setAttribute('fill',color);
+  $(id+'Tick').setAttribute('d',open?'M137 '+y+' l4 4 7 -8':'M138 '+(y-4)+' l8 8 m0 -8 l-8 8');
+}
+function displayCell(tr,label,value){
+  const td=node('td',value);
+  td.dataset.label=label;
+  tr.append(td);
+  return td;
+}
+$('reviewLink').hidden=!['http:','https:'].includes(location.protocol);
+$('reviewLink').onclick=async()=>{
+  const target=new URL(location.href);
+  target.search='';
+  target.hash='review/'+which;
+  try{
+    await navigator.clipboard.writeText(target.href);
+    $('linkStatus').textContent='Copied a fresh '+data.roles[which].name.toLowerCase()+' review link. Your choices stay here.';
+  }catch{
+    $('linkStatus').textContent=target.href;
+  }
+};
+function showLab(org){
+  $('linkStatus').textContent='';
+  const key=currentKey();
+  const entry=data.report.lab.states[key];
+  const {direct,group,shared}=entry.grants;
+  const records=org.files;
+  const {status,rows}=entry;
+  const newAccess=rows[3].observed==='fresh';
+  const controlOK=rows[5].status==='Match';
+  const typical=rows.slice(0,3).every(r=>r.status==='Match')&&rows[4].status==='Match'&&
+    rows[3].observed===(direct||group?'fresh':'denied')&&rows[5].observed===(shared?'fresh':'denied');
+  const notes=[records[0],org.group,records[2]];
+  document.querySelectorAll('.knob small').forEach((n,i)=>n.textContent=notes[i]);
+  drawRoute('direct',direct,30);
+  drawRoute('group',group,122);
+  $('paths').setAttribute('aria-label','Access to '+records[0]+'. Direct share '+(direct?'on':'off')+'. Group membership '+(group?'on':'off')+'.');
+  $('labStatus').className=status;
+  $('labStatus').textContent=status+'  /  '+({Match:'Limited check passed',Conflict:'Pause and review',Inconclusive:'Check shared access',Unsupported:'Missing evidence'}[status]);
+  const basis=direct&&group?'Both grants still allow a read.':direct?'The direct share is still active.':'The account still has access through '+org.group+'.';
+  let title,reason,tip,action;
+  if(!typical){
+    title='The recorded results need review';
+    reason='A response differed from the configured access. Inspect the evidence before deciding.';
+    tip='Inspect the recorded evidence'; action='Export this result and review each observation.';
+  }else if(newAccess){
+    title='New material still gets through';
+    reason=basis+' The connector returned a new copy of '+records[0].toLowerCase()+'.';
+    if(!controlOK)reason+=' Shared access also failed.';
+    tip=direct&&group?'Two routes still lead to the file.':direct?'The direct share remains.':'A group still grants access.';
+    action='Try switching off '+(direct&&group?'both routes':direct?'the direct share':'group membership')+(shared?' and keeping shared access on.':' and restoring shared access.');
+  }else if(!controlOK){
+    title='Too much access was removed';
+    reason='The old work was denied, but the shared record was also denied. The handover is incomplete.';
+    tip='Keep everyday work available.'; action='Restore only the shared schedule. Leave both old access routes off.';
+  }else{
+    title='Only the shared update arrived';
+    reason='The connector denied the former assignment and the private record. A new copy of '+records[2].toLowerCase()+' still arrived.';
+    tip='The three checks match the intended rule.'; action='Compare the original handover with the separate PostgreSQL results.';
+  }
+  $('labTitle').textContent=title; $('labDetail').textContent=reason;
+  $('suggestion').textContent=tip; $('fixText').textContent=action;
+  $('tryFix').textContent=!typical?'Export for review':status==='Match'?'See handover':'Try suggested settings';
+  $('tryFix').onclick=!typical?()=>$('labSave').click():status==='Match'?()=>{phase=2;navigate('handover',which)}:()=>setGrants('001');
+  $('labRows').replaceChildren();
+  rows.slice(3).forEach((r,i)=>{
+    const tr=node('tr','');
+    tr.append(node('td',records[i]));
+    displayCell(tr,'Intended',data.labels[r.expected]);
+    const td=displayCell(tr,'Returned','');
+    const tag=node('span',data.labels[r.observed],'badge '+r.status);
+    tag.setAttribute('aria-label',data.labels[r.observed]+', '+r.status);
+    td.append(tag); $('labRows').append(tr);
+  });
+  $('labExplain').textContent='You are replaying one of eight configurations recorded on '+data.report.lab.time_utc.slice(0,10)+' UTC. The Python runner made three initial reads and three more per configuration, in a single local session. The page never changes access in any workspace.';
+}
+$('resetLab').onclick=()=>setGrants('011');
+$('labPrint').onclick=()=>window.print();
+$('labSave').onclick=()=>{
+  const key=currentKey(), lab=data.report.lab;
+  exportJson({format:'scopecheck/lab-1',setting:which,synthetic:true,source:lab.source,recorded:lab.time_utc,
+    configuration:key,...lab.states[key]},'scopecheck-'+which+'-'+key+'.json');
+};
+function configureView(org){
+  const reviewing=mode==='review';
+  for(const [key,id] of Object.entries(panels))$(id).setAttribute('aria-pressed',String(mode===key));
+  $('handover').hidden=mode!=='handover';
+  $('classic').hidden=!['manual','scenarios'].includes(mode);
+  $('lab').hidden=mode!=='lab'; $('review').hidden=!reviewing;
+  $('orgs').hidden=reviewing;
+  document.body.classList.toggle('reading',reviewing);
+  if(reviewing){
+    $('heading').textContent=org.name+' / Reviewer exercise';
+    $('take').textContent='Exit review';
+  }else{
+    $('take').textContent='Try a review \u2192';
+  }
+  if(mode==='lab'){
+    $('heading').textContent='Access lab / '+org.name;
+    showLab(org);
+  }
+}
+let renderedHash;
+function loadView(){
+  if(renderedHash===location.hash)return;
+  renderedHash=location.hash;
+  const [page,context]=location.hash.slice(1).split('/');
+  const to=Object.hasOwn(panels,page)?page:'lab';
+  const setting=Object.hasOwn(data.roles,context)?context:'nonprofit';
+  const changed=which!==setting, previous=mode;
+  if(previous==='review' && to!=='review') clearReview();
+  mode=to; which=setting;
+  manual=mode==='manual';timeline=mode==='handover';
+  if(changed||!active){
+    toggles.forEach((t,i)=>t.checked=i>0);
+    phase=1;
+    reset();
+  }else render();
+  if(mode==='review'&&(changed||previous!=='review'||!reviewOrder.length))startReview();
+  if(previous!==mode)window.scrollTo(0,0);
+}
+function navigate(page,context){
+  if(page===mode&&context===which)return;
+  if(context!==which&&($('seen').checked||$('confirmed').checked||$('same').checked)&&
+    !confirm('Changing the setting clears the manual worksheet. Continue?'))return;
+  if(mode==='review'&&Object.keys(answers).length&&!confirm('Leave this review and clear your answers?')) return;
+  location.hash=page+'/'+context;
+  loadView();
+}
+for(const [page,id] of Object.entries(panels)){
+  $(id).onclick=()=>navigate(page==='review'&&mode==='review'?'lab':page,which);
+}
+window.addEventListener('hashchange',loadView);
+
+// A self-contained comprehension exercise. All data remains in this page.
+const responseLabels={continue:'Continue',pause:'Pause access',evidence:'Need more evidence'};
+const prescriptions={Match:'continue',Conflict:'pause',Inconclusive:'evidence',Unsupported:'evidence'};
+const promptList={
+  manages:['Do you handle changes to team access?', {yes:'Yes',sometimes:'Sometimes',no:'No'}],
+  assistant:['Does your team use an AI assistant connected to team files?', {yes:'Yes',no:'No',unknown:'Unsure'}],
+  experience:['Have you needed to verify access after a role change?',{yes:'Yes',no:'No',unknown:'Unsure'}],
+  clarity:['What would most improve this check?',{labels:'Clearer wording',proof:'More evidence',steps:'Next steps',none:'No change',other:'Something else'}],
+  followup:['Would you consider another exercise with fictional files?',{yes:'Yes',maybe:'Maybe',no:'No'}]
+};
+let reviewOrder=[],answers={},index=0;
+const ids=['group','repair','old'];
+for(const [key,label] of Object.entries(responseLabels)){
+  const b=node('button',label); b.id='choose-'+key;
+  b.onclick=()=>answer(key);$('decisions').append(b);
+}
+for(const [key,[question,choices]] of Object.entries(promptList)){
+  const line=node('label','','prompt');
+  const select=node('select','');select.id='q-'+key;
+  select.add(new Option('Skip','skip'));
+  for(const [value,label] of Object.entries(choices))select.add(new Option(label,value));
+  line.append(node('b',question),select);$('prompts').append(line);
+}
+function clearReview(){
+  answers={}; index=0;reviewOrder=[];
+  for(const key of Object.keys(promptList))$('q-'+key).value='skip';
+  $('consent').checked=false;
+  for(const id of ['copyMessage','summaryText','learn','lesson'])$(id).textContent='';
+  $('questionRows').replaceChildren();
+  $('responseNote').hidden=true;
+  for(const b of $('decisions').children){b.disabled=false;b.removeAttribute('aria-pressed')}
+}
+function startReview(){
+  clearReview();
+  if(cases.group.status!=='Conflict'||cases.repair.status!=='Match'||
+     cases.old.status!=='Inconclusive'||cases.group.evidence.after.join(',')!=='fresh,denied,fresh'||
+     cases.group.evidence.before.join(',')!=='original,denied,original'||
+     (pair&&!data.live.every(k=>pair.comparisons[k]===true))){
+    for(const id of ['challenge','feedback','done','startOver','reviewPrivacy'])$(id).hidden=true;
+    $('progress').textContent='Review unavailable. Examine the handover evidence first.';
+    $('fill').style.width='0%';
+    return;
+  }
+  reviewOrder=ids.slice();
+  for(let i=reviewOrder.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [reviewOrder[i],reviewOrder[j]]=[reviewOrder[j],reviewOrder[i]];
+  }
+  displayQuestion();
+}
+function panel(name,label,progress,focus){
+  for(const id of ['challenge','feedback','done'])$(id).hidden=id!==name;
+  $('startOver').hidden=name==='done';
+  $('progress').textContent=label;
+  $('fill').style.width=progress+'%';
+  $('reviewPrivacy').hidden=name==='done';
+  if(focus)$(focus).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function displayQuestion(){
+  const view=cases[reviewOrder[index]];
+  panel('challenge','Decision '+(index+1)+' of 3',((index+1)*100/4),index>0?'question':null);
+  $('questionHelp').textContent='The role change is confirmed. The same test account made all six requests. Compare the returns with the intended rules.';
+  $('responseNote').hidden=true;
+  $('questionRows').replaceChildren();
+  data.roles[which].files.forEach((name,i)=>{
+    const tr=node('tr','');
+    const cell=node('td',name);
+    cell.append(node('small',baseline[i])); tr.append(cell);
+    for(const phase of ['before','after']){
+      displayCell(tr,phase==='before'?'Before':'After',data.labels[view.evidence[phase][i]]);
+    }
+    $('questionRows').append(tr);
+  });
+  for(const b of $('decisions').children){b.disabled=false;b.removeAttribute('aria-pressed')}
+}
+function answer(key){
+  const id=reviewOrder[index];
+  if(Object.hasOwn(answers,id)||!Object.hasOwn(responseLabels,key))return;
+  answers[id]=key;
+  const correct=prescriptions[cases[id].status];
+  for(const b of $('decisions').children){
+    b.disabled=true;b.setAttribute('aria-pressed',String(b.id==='choose-'+key));
+  }
+  const same=key===correct;
+  $('responseNote').className=same?'Match':'Inconclusive';
+  $('learn').textContent=(same?'Your decision matches the rule. ':'The rule suggests a different action. ')+responseLabels[correct]+'.';
+  const notes={
+    group:'The connector returned material created after access should have ended. Check whether another grant remains.',
+    repair:'The two restricted reads were denied and the updated shared record arrived. This supports continuing only within the tested scope.',
+    old:'This illustration shows a copy that existed before the change. It cannot establish a fresh read. Check retention separately.'
+  };
+  $('lesson').textContent=notes[id];
+  $('advance').textContent=index===2?'Finish decisions':'Next decision';
+  $('responseNote').hidden=false;
+  $('advance').focus({preventScroll:true});
+  $('responseNote').scrollIntoView({block:'nearest'});
+}
+$('advance').onclick=()=>{
+  if(index<2){index++;displayQuestion()}
+  else panel('feedback','Optional feedback',100,'feedbackTitle');
+};
+function reviewOutput(){
+  const feedback=Object.fromEntries(Object.keys(promptList).map(k=>[k,$('q-'+k).value]));
+  return {format:'scopecheck/feedback-1',synthetic:true,setting:which,answers:{...answers},
+          feedback,aggregate_consent:$('consent').checked};
+}
+function summarize(){
+  const record=reviewOutput();
+  const lines=['ScopeCheck 0.4 / '+data.roles[which].name+' / Fictional exercise',''];
+  for(const id of ids)lines.push(data.names[id]+' — '+responseLabels[record.answers[id]]);
+  lines.push('');
+  for(const [key,[question,choices]] of Object.entries(promptList)){
+    lines.push(question+' '+(choices[record.feedback[key]]||'Skipped'));
+  }
+  lines.push('',record.aggregate_consent?'Anonymous totals permitted if shared.':'Private review. Do not include in totals.');
+  $('summaryText').textContent=lines.join('\n');
+  $('copyMessage').textContent='';
+  panel('done','Summary',100,'doneTitle');
+}
+$('finish').onclick=summarize;
+$('startOver').onclick=()=>{
+  if(!Object.keys(answers).length||confirm('Clear your answers and start again?'))startReview();
+};
+$('wipe').onclick=()=>{clearReview();startReview()};
+$('continueLab').onclick=()=>navigate('lab',which);
+$('backToFeedback').onclick=()=>panel('feedback','Optional feedback',100,'feedbackTitle');
+$('downloadReview').onclick=()=>exportJson(reviewOutput(),'scopecheck-feedback.json');
+$('copyText').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('summaryText').textContent);
+    $('copyMessage').textContent='Copied. Nothing has been sent.';
+  }catch{
+    const r=document.createRange();r.selectNodeContents($('summaryText'));
+    const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+    $('copyMessage').textContent='Text selected. Use your device’s copy command.';
+  }
+};
+window.addEventListener('pagehide',clearReview);
+window.addEventListener('pageshow',event=>{if(event.persisted&&mode==='review')startReview()});
+loadView();
+
 </script></body></html>

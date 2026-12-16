@@ -8,6 +8,18 @@ ROLES = {
         "files": ["Intake assignments", "Donor details", "Event shifts"],
         "group": "Intake volunteers", "decision": "Resume event scheduling"
     },
+    "club": {
+        "name": "Student club", "title": "A club officer hands over registrations",
+        "who": "An officer joins the events team. Their assistant should lose the registration list, keep event dates and never receive private member details.",
+        "files": ["Registrations", "Member details", "Event dates"],
+        "group": "Registration team", "decision": "Continue event planning"
+    },
+    "research": {
+        "name": "Research lab", "title": "A researcher changes projects",
+        "who": "A researcher leaves a study. Their assistant should lose new study notes, keep seminar dates and never receive participant identities.",
+        "files": ["Study notes", "Participant identities", "Seminar dates"],
+        "group": "Study team", "decision": "Continue seminar planning"
+    },
     "legal": {
         "name": "Legal aid", "title": "A case moves to a new team",
         "who": "An advocate hands over a case. Their assistant should lose the case timeline, keep the duty roster and never receive identity records.",

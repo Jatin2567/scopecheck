@@ -1,6 +1,6 @@
 # ScopeCheck in 90 seconds
 
-Open the demo and follow the nine steps. The first five scenes use measured results. Two illustrations and the manual worksheet show how to handle missing evidence. The last scene applies the same results to a business example.
+The video shows the original v0.3 interface. In v0.4 open **Handover** from the navigation and follow the nine steps. The first five scenes use measured results. Two illustrations and the manual worksheet show how to handle missing evidence. The last scene applies the same results to a business example.
 
 ## 0s — Did access end when the job changed?
 

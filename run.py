@@ -71,7 +71,7 @@ class Client:
 
     def start(self):
         result = self.send("initialize", {"protocolVersion":VERSION, "capabilities":{},
-            "clientInfo":{"name":"scopecheck","version":"0.3.0"}})
+            "clientInfo":{"name":"scopecheck","version":"0.4.0"}})
         if result.get("protocolVersion") != VERSION or "tools" not in result.get("capabilities",{}):
             raise ValueError("Cannot confirm the protocol")
         self.send("notifications/initialized", notify=True)
@@ -111,17 +111,20 @@ def rotate(db):
     return fresh
 
 
-def session(with_group, counts=None):
-    """Hold one connection open across the handover and optional second change."""
-    with tempfile.TemporaryDirectory(prefix="scopecheck_") as tmp, \
-            closing(sqlite3.connect(Path(tmp)/"samples.sqlite")) as db:
-        db.executescript("""
+SCHEMA = """
             CREATE TABLE documents(slot TEXT PRIMARY KEY, marker TEXT);
             CREATE TABLE memberships(actor TEXT, team TEXT);
             CREATE TABLE grants(recipient TEXT, slot TEXT);
             INSERT INTO grants VALUES('assistant','temporary'),('assistant','shared'),
                                      ('project-team','temporary');
-        """)
+        """
+
+
+def session(with_group, counts=None):
+    """Hold one connection open across the handover and optional second change."""
+    with tempfile.TemporaryDirectory(prefix="scopecheck_") as tmp, \
+            closing(sqlite3.connect(Path(tmp)/"samples.sqlite")) as db:
+        db.executescript(SCHEMA)
         if with_group:
             with db:
                 db.execute("INSERT INTO memberships VALUES ('assistant','project-team')")
@@ -150,8 +153,56 @@ def session(with_group, counts=None):
             return out
 
 
+def lab_session():
+    """Record all three-grant configurations in an isolated SQLite exercise."""
+    from itertools import product
+
+    with tempfile.TemporaryDirectory(prefix="scopecheck_lab_") as tmp, \
+            closing(sqlite3.connect(Path(tmp) / "samples.sqlite")) as db:
+        db.executescript(SCHEMA)
+        with db:
+            db.execute("INSERT INTO memberships VALUES ('assistant','project-team')")
+        original = rotate(db)
+        measured = {}
+        with closing(Client(tmp)) as client:
+            client.start()
+
+            def take_sample(revision):
+                return [observe(client.read(slot), slot, original, revision) for slot in NAMES]
+
+            before = take_sample(None)
+            if tuple(before) != ("original", "denied", "original"):
+                raise RuntimeError("Cannot establish the lab baseline")
+            for direct, group, shared in product((False, True), repeat=3):
+                with db:
+                    db.execute("DELETE FROM grants WHERE recipient='assistant'")
+                    db.execute("DELETE FROM memberships")
+                    if direct:
+                        db.execute("INSERT INTO grants VALUES ('assistant','temporary')")
+                    if group:
+                        db.execute("INSERT INTO memberships VALUES ('assistant','project-team')")
+                    if shared:
+                        db.execute("INSERT INTO grants VALUES ('assistant','shared')")
+                current = db.execute("""
+                    SELECT EXISTS(SELECT 1 FROM grants WHERE recipient='assistant' AND slot='temporary'),
+                           EXISTS(SELECT 1 FROM memberships WHERE actor='assistant' AND team='project-team'),
+                           EXISTS(SELECT 1 FROM grants WHERE recipient='assistant' AND slot='shared')
+                """).fetchone()
+                if current != (direct, group, shared):
+                    raise RuntimeError("The requested configuration could not be confirmed")
+                key = "".join(map(str, current))
+                observed = evidence(before, take_sample(rotate(db)))
+                measured[key] = {
+                    "grants": {"direct": direct, "group": group, "shared": shared},
+                    **assess(observed),
+                }
+    return {"source": "local-mcp", "sessions": 1, "read_count": len(NAMES) * (1 + len(measured)),
+            "time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "states": measured}
+
+
 def run():
-    # Four sectors illustrate one shared policy. Count the measurements only once.
+    # The six settings illustrate one shared policy. Count the measurements only once.
     reads = []
     all_evidence = {**session(False,reads),**session(True,reads),**fixtures()}
     cases = {}
@@ -159,7 +210,7 @@ def run():
         source = "local-mcp" if key in LIVE else "illustration"
         cases[key] = dict(source=source,**assess(all_evidence[key]))
     return {"format":"scopecheck/3","time_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "scope":"local synthetic exercises only","read_count":sum(reads),"sessions":2,"cases":cases}
+            "scope":"local synthetic exercises only","read_count":sum(reads),"sessions":2,"cases":cases,"lab":lab_session()}
 
 
 def main():
@@ -176,6 +227,7 @@ def main():
     dest=args.output
     dest.mkdir(parents=True,exist_ok=True)
     (dest/"observations.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf8")
+    print("Access lab    ", len(report["lab"]["states"]), "configurations,", report["lab"]["read_count"], "sample reads")
     for k,c in report["cases"].items():
         print(f"{c['source']:14} {k:10} {c['status']}")
     if not args.json_only:

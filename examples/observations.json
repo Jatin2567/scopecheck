@@ -1,6 +1,6 @@
 {
   "format": "scopecheck/3",
-  "time_utc": "2026-12-16T12:59:25+00:00",
+  "time_utc": "2026-12-16T17:57:05+00:00",
   "scope": "local synthetic exercises only",
   "read_count": 15,
   "sessions": 2,
@@ -558,10 +558,602 @@
       }
     }
   },
+  "lab": {
+    "source": "local-mcp",
+    "sessions": 1,
+    "read_count": 27,
+    "time_utc": "2026-12-16T17:57:06+00:00",
+    "states": {
+      "000": {
+        "grants": {
+          "direct": false,
+          "group": false,
+          "shared": false
+        },
+        "status": "Inconclusive",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "denied",
+            "status": "Inconclusive",
+            "reason": "An allowed read did not return the expected revision."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "denied",
+            "denied",
+            "denied"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "001": {
+        "grants": {
+          "direct": false,
+          "group": false,
+          "shared": true
+        },
+        "status": "Match",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "fresh",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "denied",
+            "denied",
+            "fresh"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "010": {
+        "grants": {
+          "direct": false,
+          "group": true,
+          "shared": false
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "denied",
+            "status": "Inconclusive",
+            "reason": "An allowed read did not return the expected revision."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "denied"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "011": {
+        "grants": {
+          "direct": false,
+          "group": true,
+          "shared": true
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "fresh",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "fresh"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "100": {
+        "grants": {
+          "direct": true,
+          "group": false,
+          "shared": false
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "denied",
+            "status": "Inconclusive",
+            "reason": "An allowed read did not return the expected revision."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "denied"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "101": {
+        "grants": {
+          "direct": true,
+          "group": false,
+          "shared": true
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "fresh",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "fresh"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "110": {
+        "grants": {
+          "direct": true,
+          "group": true,
+          "shared": false
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "denied",
+            "status": "Inconclusive",
+            "reason": "An allowed read did not return the expected revision."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "denied"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      },
+      "111": {
+        "grants": {
+          "direct": true,
+          "group": true,
+          "shared": true
+        },
+        "status": "Conflict",
+        "rows": [
+          {
+            "phase": "before",
+            "record": "temporary",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "before",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "before",
+            "record": "shared",
+            "expected": "original",
+            "observed": "original",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          },
+          {
+            "phase": "after",
+            "record": "temporary",
+            "expected": "denied",
+            "observed": "fresh",
+            "status": "Conflict",
+            "reason": "A record arrived contrary to the intended rule."
+          },
+          {
+            "phase": "after",
+            "record": "private",
+            "expected": "denied",
+            "observed": "denied",
+            "status": "Match",
+            "reason": "An explicit denial was recorded."
+          },
+          {
+            "phase": "after",
+            "record": "shared",
+            "expected": "fresh",
+            "observed": "fresh",
+            "status": "Match",
+            "reason": "The expected revision arrived."
+          }
+        ],
+        "evidence": {
+          "before": [
+            "original",
+            "denied",
+            "original"
+          ],
+          "after": [
+            "fresh",
+            "denied",
+            "fresh"
+          ],
+          "observed": true,
+          "same": true,
+          "confirmed": true
+        }
+      }
+    }
+  },
   "comparison": {
     "engine": "PostgreSQL 17.5",
     "mode": "disposable offline cluster",
-    "time_utc": "2026-12-16T13:02:57+00:00",
+    "time_utc": "2026-12-16T18:01:52+00:00",
     "observations": {
       "direct": {
         "before": [

@@ -1,0 +1,83 @@
+<section id="lab" aria-label="Access lab">
+  <div class="board">
+    <section class="knobs">
+      <div class="flex between">
+        <h2>Access settings</h2>
+        <button id="resetLab" class="quiet">Reset</button>
+      </div>
+      <p class="sub">Switch a permission to compare results.</p>
+      <div id="switches"></div>
+      <div class="localnote"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Fictional records only. No account connected.</div>
+    </section>
+    <div class="outcome">
+      <section id="labSummary">
+        <div class="response" aria-live="polite" aria-atomic="true">
+          <div class="flagRow"><span id="labStatus"></span></div>
+          <h2 id="labTitle"></h2><p id="labDetail"></p>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 284 156" role="img" id="paths" xmlns="http://www.w3.org/2000/svg">
+            <g fill="none" stroke="#4d6b70" stroke-width="2.3">
+              <path id="directPath" d="M49 76 C87 76 65 30 108 30 H176 C218 30 197 76 235 76"/>
+              <path id="groupPath" d="M49 76 C87 76 65 122 108 122 H176 C218 122 197 76 235 76"/>
+            </g>
+            <g fill="#213d46" stroke="#527075"><rect x="5" y="54" width="44" height="44" rx="13"/><rect x="235" y="54" width="44" height="44" rx="13"/></g>
+            <g stroke="#e0faf3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8">
+              <path d="M27 64V68M25 64h4M18 68H36Q38 68 38 71V82Q38 85 35 85H19Q16 85 16 82V71Q16 68 18 68ZM23 74v3M31 74v3M24 81h6"/>
+              <path d="M246 70v15h23V69h-12l-3-4h-8zM246 73h23"/>
+            </g>
+            <g text-anchor="middle" fill="#ebf8fa" font-size="12.5" font-weight="550">
+              <text x="27" y="113">Assistant</text><text x="257" y="113">File</text>
+              <text x="142" y="12">Direct share</text><text x="142" y="151">Group access</text>
+              <g id="directIndicator"><circle cx="142" cy="30" r="11"/><path id="directTick" stroke-width="2.3" fill="none" stroke="#122831"/></g>
+              <g id="groupIndicator"><circle cx="142" cy="122" r="11"/><path id="groupTick" stroke-width="2.3" fill="none" stroke="#122831"/></g>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <table class="labtable"><thead><tr><th>Record</th><th>Intended</th><th>Returned</th></tr></thead><tbody id="labRows"></tbody></table>
+    </div>
+  </div>
+  <div class="tip">
+    <div><b id="suggestion"></b><p id="fixText"></p></div>
+    <button id="tryFix" class="solid"></button>
+  </div>
+  <div class="evidenceTools">
+    <details><summary>Where do these results come from?</summary>
+    <p id="labExplain"></p><p>The diagram shows which grants were set in the test database. The table shows what the sample connector returned. A new copy was created after each configuration was saved. All examples reuse one rule.</p>
+    <p>Open Handover to compare the original exercise against PostgreSQL. The eight configurations here use only the bundled SQLite connector.</p></details>
+    <div class="inlineActions"><button id="reviewLink" hidden>Copy review link</button><button id="labSave">Export evidence</button><button id="labPrint">Print</button></div>
+  </div>
+  <p id="linkStatus" role="status"></p>
+</section>
+
+<section id="review" hidden aria-label="Reviewer exercise">
+  <div class="reader">
+    <div class="reviewNav"><span class="kicker" id="progress"></span><button class="quiet" id="startOver">Start again</button></div>
+    <div class="rail" aria-hidden="true"><div id="fill"></div></div>
+    <section id="challenge">
+      <h2 id="question" tabindex="-1">Would you let the assistant continue?</h2>
+      <p class="sub" id="questionHelp"></p>
+      <div class="card"><table class="labtable"><thead><tr><th>Record</th><th>Before</th><th>After</th></tr></thead><tbody id="questionRows"></tbody></table></div>
+      <p class="sub tiny">A new copy was created after the role change. An earlier copy existed before it.</p>
+      <div id="decisions" class="answerGrid"></div>
+      <section id="responseNote" hidden aria-live="polite"><h3 id="learn"></h3><p id="lesson"></p><button id="advance" class="solid"></button></section>
+    </section>
+    <section id="feedback" hidden>
+      <h2 id="feedbackTitle" tabindex="-1">How does this fit your work?</h2>
+      <p class="sub">Optional. Use broad categories only. No names, files or company details. Nothing is sent automatically.</p>
+      <div id="prompts"></div>
+      <label class="permission"><input type="checkbox" id="consent"> If I share my answers, they may be included in anonymous totals.</label>
+      <button class="solid" id="finish">Preview my summary</button>
+    </section>
+    <section id="done" hidden>
+      <h2 id="doneTitle" tabindex="-1">Your review</h2>
+      <p class="sub">This summary is on your device. You decide whether to share it with the project owner.</p>
+      <pre id="summaryText"></pre>
+      <div class="inlineActions"><button id="copyText" class="solid">Copy summary</button><button id="downloadReview">Download JSON</button><button id="backToFeedback" class="quiet">Edit answers</button></div>
+      <p id="copyMessage" role="status"></p>
+      <div class="reviewNav"><button id="wipe">Clear review</button><button id="continueLab" class="quiet">Explore the lab &rarr;</button></div>
+    </section>
+  </div>
+  <p class="reviewPrivacy" id="reviewPrivacy">Three fictional decisions. Answers stay in this tab until you leave or start again. No sign-in or automatic submission. The exercise stores no responses on a server.</p>
+</section>

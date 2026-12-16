@@ -13,5 +13,9 @@ def build(report):
     payload={"roles":ROLES,"names":CASES,"live":LIVE,"labels":LABEL,"report":report,
              "priority":STATUS,"rules":lookup}
     template=Path(__file__).with_name("template.html").read_text(encoding="utf8")
+    for name, filename in {"BASE":"base.css","THEME":"theme.css","BOARD":"board.html",
+                           "CORE":"core.js","LAB":"lab.js","REVIEW":"review.js"}.items():
+        component = Path(__file__).parent / "ui" / filename
+        template = template.replace(f"__{name}__", component.read_text(encoding="utf8"))
     encoded=json.dumps(payload,separators=(",",":"),ensure_ascii=True).replace("<", r"\u003c")
     return template.replace("__SCOPECHECK_DATA__",encoded)

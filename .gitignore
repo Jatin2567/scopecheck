@@ -3,5 +3,7 @@ __pycache__/
 *.sqlite
 results/
 .venv/
+scopecheck-feedback*.json
+feedback-inbox/
 .env
 .DS_Store

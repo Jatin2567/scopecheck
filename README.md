@@ -4,24 +4,34 @@
 
 A volunteer moves from intake to events. A coordinator removes their direct share. The volunteer still belongs to the intake group. ScopeCheck shows how that second route can keep new assignments visible, then checks that the shift schedule still works when the group membership is removed.
 
-[Watch the 90-second walkthrough](docs/walkthrough.mp4) · [Read the walkthrough](WALKTHROUGH.md) · [Inspect the observations](examples/observations.json)
+**[Open the interactive lab](https://jatin2567.github.io/scopecheck/)** · [Try a short review](https://jatin2567.github.io/scopecheck/#review/nonprofit) · [Inspect the data](examples/observations.json) · [Watch the original handover](docs/walkthrough.mp4)
 
-![The direct share has ended. A new intake revision still arrives through the remaining group. The private record remains denied and event shifts remain available.](docs/preview.png)
+![The access lab shows a removed direct share, active group membership and a new revision still arriving.](docs/preview.png)
 
 ## Try it in a minute
 
-Download the ZIP, extract it and open **docs/index.html** in any modern browser. No setup, account or API key is needed. The page replays measured local results. It never connects to a workspace.
+1. Turn off **Group membership**. The former assignment is denied and the shared schedule still works.
+2. Turn off **Shared schedule**. Now the assistant loses access to work it still needs. A blanket denial cannot receive a match.
+3. Choose **Try suggested settings**. Inspect the three observed returns and export the synthetic evidence.
+4. In **Handover**, compare a direct removal with a group removal. Expand the evidence panel for the original SQLite and PostgreSQL runs. In **Scenarios**, try **Earlier copy returns** and **Service interrupted**.
 
-1. Choose **Direct share removed**. A new intake revision appears in the middle column. The team's access rule has been violated.
-2. Choose **Group removed too**. The next intake revision is denied while a new shift list arrives. The private record stays denied throughout.
-3. Expand the comparison to inspect both local implementations. **Export evidence** saves the result categories without the original records.
-4. In **Scenarios**, choose **Earlier copy returns**. Seeing an old copy leaves the question of new access open. Try **Service interrupted** to see why a failed request cannot substitute for a denial.
+For offline use, download the source ZIP, extract it and open **docs/index.html**. The page works without a login or API key. Changing a switch selects recorded evidence for that configuration. The site never modifies a workspace.
 
-Use **Manual review** only for fictional exercises you are authorized to conduct. It accepts categorical observations and cannot verify those inputs. Switching organization clears the worksheet. The four settings (nonprofit, legal aid, small business and newsroom) describe one policy with different labels.
+## Review a handover
+
+Start with a role below. Each link opens three fictional decisions in shuffled order. The result is revealed after each choice. One case is an illustration about an earlier copy. The other two use the recorded handover. Reviewers may skip the feedback prompts. Use **Copy summary** or **Download JSON** to share voluntarily. The app sends no answers to the project owner.
+
+[Student club](https://jatin2567.github.io/scopecheck/#review/club) · [Research lab](https://jatin2567.github.io/scopecheck/#review/research) · [Small business](https://jatin2567.github.io/scopecheck/#review/business) · [Nonprofit](https://jatin2567.github.io/scopecheck/#review/nonprofit) · [Legal aid](https://jatin2567.github.io/scopecheck/#review/legal) · [Newsroom](https://jatin2567.github.io/scopecheck/#review/press)
+
+The six settings relabel one policy. A review measures how a person interprets the evidence. It cannot establish operational adoption. The [field guide](FIELD_GUIDE.md) explains how to ask about the underlying problem separately.
+
+**Manual review** scores observations from an authorized exercise with fictional data. It cannot authenticate what you entered. Keep all identifying information out of the exercise.
 
 ## What was measured
 
-The **v0.3 local prototype** compares a rule specified before the handover with the access observed afterward. On 16 December 2026, a bundled MCP reader backed by SQLite and a separate PostgreSQL 17.5 exercise each made 15 synthetic reads. Both produced the same observations in all three comparisons. Five other scenarios are labeled illustrations. No production workspace, outside user or language model was involved.
+The **v0.4 access lab** uses an additional disposable SQLite workspace with one MCP session. It records a three-read baseline and three reads for each of the eight combinations of direct, group and shared access. Of those 27 reads, only the results are kept. Six configurations conflict with the intended rule, one is inconclusive and one matches. The field `lab` has its own read count. The top-level count describes the original MCP exercise.
+
+The separate **handover comparison** uses the rule specified before the change. On 16 December 2026, a bundled MCP reader backed by SQLite and a separate PostgreSQL 17.5 exercise each made 15 synthetic reads. Both produced the same observations in all three comparisons. The PostgreSQL comparison covers the following three cases only. Five other scenarios are labeled illustrations. No production workspace, outside user or language model was involved in these measurements.
 
 | Change | SQLite via local MCP | Native PostgreSQL | Decision |
 | --- | --- | --- | --- |
@@ -40,7 +50,11 @@ python run.py
 python -m unittest discover -s tests -v
 ```
 
-The first command writes `results/observations.json` and `results/ScopeCheck_Demo.html` for the SQLite exercise alone. The 21 tests include a comparison of a fresh SQLite run against the saved PostgreSQL evidence.
+The first command writes `results/observations.json` and `results/ScopeCheck_Demo.html` for the SQLite lab and handover exercises. The 27 tests include a comparison of a fresh SQLite run against the saved PostgreSQL evidence.
+
+### Optional browser checks
+
+With Playwright and its Chromium browser installed locally, run `node tests/browser.cjs` from the repository root. This exercises four viewport widths, the eight lab settings, the older views and twelve end-to-end review sessions. All activity is synthetic.
 
 ### Optional PostgreSQL rerun
 
@@ -62,8 +76,12 @@ This creates a fresh temporary cluster, runs PostgreSQL in single-user mode and 
 - `connector.py` is the bundled read-only demonstration server. It implements a limited subset of the [MCP 2025-06-18 tools protocol](https://modelcontextprotocol.io/specification/2025-06-18/server/tools). It has no network listener, user-supplied server target, path argument or arbitrary query tool. It returns a random marker or an explicit denial for each of three synthetic slots. It has not been independently certified for protocol conformance.
 - `verify_postgres.py` exercises actual table grants and role membership. After each change, it checks that a returned revision matches the new marker, or that an explicit privilege denial agrees with the native access check. Inconsistent observations stop the run.
 - `policy.py` separates expected behavior from the observed outcome. Missing identity, an unconfirmed change, inconsistent evidence, an old revision or a failed control blocks a match. A confirmed conflicting return is preserved even if other evidence is absent.
-- `render.py` embeds the measured data and the same Python decision table into `template.html`. The standalone page replays those results and scores manual selections. Only the Python runner contacts the bundled server.
+- `render.py` embeds the measured data and the same Python decision table into `template.html` with the components in `ui/`. The standalone page replays those results and scores manual selections. Only the Python runner contacts the bundled server.
 - `tests/test_scopecheck.py` covers transport, decision logic, export and reporting, including enumeration of 46,656 observation sequences under fixed conditions. That count describes combinations in a small model. It says nothing about field accuracy.
+
+## Rebuild the demo
+
+Run `python run.py --postgres --output examples`, inspect the evidence and copy the resulting `examples/ScopeCheck_Demo.html` to `docs/index.html`. The unit tests check that the generated examples and published page agree. Keep private reviewer files outside the repository.
 
 ## Limits
 
