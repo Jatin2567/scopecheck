@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>ScopeCheck · Did access end after the handover?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152e32;background:#f6f7f4;font:16px/1.5 "Segoe UI",Arial,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer;background:white}button{border:1px solid #c8d4d1;border-radius:8px;padding:10px 15px;font-size:14px;font-weight:600}button:hover,select:hover{border-color:#107060}button[aria-pressed=true],button.primary{background:#093e39;color:white;border-color:#093e39}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #4670c9;outline-offset:3px}select{padding:10px;border:1px solid #bccac6;border-radius:7px;max-width:100%;font-size:14px}
+.wrap{width:min(1060px,92%);margin:auto}.flex,header .wrap,.brand,nav,.controls,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,header .wrap,.controls{justify-content:space-between}header{background:white;border-bottom:1px solid #dce2df}header .wrap{min-height:74px;padding:12px 0}.brand{font-size:23px;letter-spacing:-.7px;font-weight:740}.logo{display:flex;align-items:flex-end;gap:3px;border-radius:8px;background:#093e39;padding:9px 8px;height:35px}.logo i{background:#c3f59c;height:8px;width:4px}.logo i:nth-child(2){height:12px}.logo i:last-child{height:17px}.meta,.kicker,.tag{font:600 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}.meta{color:#46635f}.kicker{color:#10705d;margin-bottom:9px}.hero{padding:34px 0 22px}h1,h2,h3,p{margin:0}h1,h2{font:normal 43px/1.1 Georgia,serif;letter-spacing:-1px}h2{font-size:30px;letter-spacing:-.5px}h3{font-size:18px}.lead{margin:10px 0 18px;font-size:16px;color:#42605d;max-width:790px}nav{gap:6px}nav button{padding:8px 14px}.controls{padding:14px 0 18px;border-top:1px solid #d7e0db}.controls label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.controls select{min-width:240px;font-weight:600}.actions button{font-size:13px}.result{background:#fcece4;border-left:5px solid #bc542b;color:#70311c;padding:22px 25px;border-radius:6px 13px 13px 6px}.result.Match{background:#e0f2e5;color:#165438;border-color:#2b8156}.result.Inconclusive{background:#fff2cf;color:#704711;border-color:#cd8821}.result.Unsupported{background:#e9edf2;color:#364a64;border-color:#637794}.result p{margin:8px 0 0;max-width:850px}.tag{letter-spacing:.65px}.result h2{margin-top:5px}.result button{background:#ffffffc7;margin-top:15px;border-color:currentColor}.card{border:1px solid #d6e0db;background:white;border-radius:13px;margin-top:18px;overflow:hidden}.card .top{padding:19px 21px 15px}.top p,small,.note,footer{color:#48625e;font-size:14px}.top p{margin-top:4px}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th,td{border-top:1px solid #dde6e2;padding:14px 21px}th{font-size:12px;color:#46615b;text-transform:uppercase;letter-spacing:.4px;background:#f7f9f7}td:first-child{font-weight:600}td small{display:block;font-size:12px;font-weight:400}.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:4px 8px}.Conflict{background:#fee4d8;color:#872e15}.Match{background:#e2f5e9;color:#165438}.Inconclusive{background:#fff2cf;color:#704711}.Unsupported{background:#e9edf2;color:#364a64}
+details{border-top:1px solid #dde6e2;padding:15px 21px}summary{cursor:pointer;font-weight:600;font-size:14px}.detail{padding-top:10px;font-size:14px}.detail div{margin:5px 0}.note{padding:15px 0 0}.smallprint{font-size:13px}footer{padding:22px 0 32px;border-top:1px solid #d7e0db;margin-top:22px}footer p{max-width:890px;margin-top:6px}#manual{padding:18px;margin:0 0 16px}.checks{display:grid;gap:6px;margin:12px 0}.checks label{cursor:pointer}input{accent-color:#0a5542;min-width:17px;height:17px;vertical-align:middle}.entry{display:grid;grid-template-columns:1.15fr 1fr 1fr;align-items:center;gap:10px;margin:8px 0}.entry select{min-width:0;width:100%}.entry b{font-size:14px}.entry small{font-weight:600}.entry label span{display:none}.hint{margin:12px 0;font-size:14px}.context{font-size:14px;font-weight:600;color:#0b6957}.switch{display:flex;gap:4px;background:#eef2ef;border-radius:10px;padding:4px}.switch button{border:none;background:transparent;padding:7px 12px}.switch button[aria-pressed=true]{background:white;color:#0c5247;box-shadow:0 1px 5px #1736281a}.secondary{color:#516964}button[hidden],[hidden]{display:none!important}
+@media(max-width:740px){h1{font-size:34px}h2{font-size:25px}.hero{padding-top:23px}.result{padding:18px}.controls{gap:13px}.controls label{width:100%;gap:7px}.controls select{width:100%}.switch{width:100%}.switch button{flex:1;padding:7px 5px}.entry{grid-template-columns:1fr 1fr}.entry b{grid-column:1/-1}.entry label span{display:block;font-size:12px;color:#44635c}.entryheader{display:none}.entry select{font-size:13px;padding:8px 4px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:8px 3px}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:13px 16px;border-top:1px solid #dde6e2}td{border:0;padding:0;font-size:14px}td:first-child{grid-column:1/-1;font-size:16px}td:first-child small{display:inline;margin-left:7px}td[data-label]:before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:#476360;text-transform:uppercase}.top{padding:15px!important}.meta{font-size:11px}.card{border-radius:9px}header .wrap{gap:12px}}
+@media print{body{background:white;font-size:12px}.wrap{width:100%}nav,.switch,.controls,.actions,button,#manual,details{display:none!important}.card,.result{break-inside:avoid}.hero{padding:15px 0}h1{font-size:27px}h2{font-size:21px}.result{padding:12px}.card .top,td,th{padding:9px}.result,.badge{print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding:12px 0}.note{font-size:12px}}
+.wrap{width:min(1088px,92%)}body{background:#f5f7f6;font-size:16px;color:#143834}header .wrap{min-height:66px}.switch button{padding:9px 15px;font-size:14px}.hero{padding:25px 0 17px}.hero h1{font-size:39px}.hero .lead{margin:10px 0 16px;max-width:870px}.controls{border:0;padding:2px 0 15px}.controls button,.top p,.actions button,.hint,.entry b,summary,details p{font-size:14px}.hint{font-size:16px}.meta,.kicker,.tag,.card th,.num{font-size:12px}td small{font-size:13px}.entry small{font-size:14px}select{appearance:none;background-color:white;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#21514a 50%),linear-gradient(135deg,#21514a 50%,transparent 50%);background-size:6px 6px,6px 6px;background-position:calc(100% - 18px) center,calc(100% - 12px) center;background-repeat:no-repeat}
+.scene{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 14px}.phase{text-align:left;border:1px solid #c7d8d2;border-radius:11px;padding:15px 17px;position:relative;display:grid;grid-template-columns:26px 1fr;align-items:start;gap:10px;transition:background-color .15s}.phase .num{border-radius:50%;height:25px;width:25px;display:grid;place-content:center;border:1px solid #bdd4c9;font:600 14px "Segoe UI",sans-serif}.phase b{display:block;font-size:16px;letter-spacing:-.25px}.phase small{display:block;font-size:14px;font-weight:400}.phase[aria-pressed=true] .num{background:#c8efa9;border-color:#c8efa9;color:#103834}.phase[aria-pressed=true] small{color:#d9eddf}.phase[aria-pressed=true]{background:#113e37}
+.exhibit{display:grid;grid-template-columns:1fr 355px;align-items:center;gap:10px}.exhibit .text{padding:23px 14px 23px 25px}.exhibit h2{font-size:29px;margin:5px 0 9px;line-height:1.16}.exhibit .tag{font-size:13px}.exhibit.Conflict{background:#fff0e7;color:#772e15;border-color:#b94e29}.exhibit{border:1px solid #ccded6;border-radius:13px;border-left-width:5px}.exhibit.Match{background:#def2e8;border-color:#35815c}.neutral{background:#e5edf5;color:#253d5b;border-color:#677fa0}.graph{padding:5px 19px 5px 0}.graph svg{display:block;width:100%}.graph text{font:600 14px "Segoe UI",sans-serif;fill:#183831}
+#handover{margin-top:4px}.card.matrix{margin:14px 0 0}.matrix .top{padding:16px 20px 12px}.matrix th,.matrix td{width:24%;padding:11px 16px}.matrix th:first-child,.matrix td:first-child{width:28%}.matrix td{font-size:15px}.matrix th.chosen{background:#daece5;color:#0b5041}.matrix td.chosen{background:#f0f8f5}.matrix .badge{font-size:14px;white-space:normal}.matrix .changed{background:#ffe0d3;color:#872c13}.inlineActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.method{margin-top:15px;border:1px solid #cddcd6;border-radius:11px;background:white;display:block}.method summary{font-size:16px}.method p{margin-top:11px;font-size:15px}.method code{font-size:13px;overflow-wrap:anywhere}
+#receipts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}#receipts>div{background:#f1f5f4;border-radius:8px;padding:13px 16px}#receipts ul{padding-left:17px;margin:7px 0}#receipts li{font-size:14px;padding-top:3px}.linkQuiet{color:#175244;font-size:14px;text-underline-offset:3px}.matrix .context{font-size:14px}.plain{font-weight:400;color:#31594e}.actionNote{margin-top:12px;color:#124c41;font-weight:600}.lead,.note{line-height:1.48}
+@media(max-width:900px){.exhibit{grid-template-columns:1fr 290px}.phase{display:block;padding:12px 14px}.phase .num{display:none}.phase b{font-size:15px}.matrix td,.matrix th{padding:10px}.phase small{font-size:14px}.switch button{padding:8px 9px}}
+@media(max-width:740px){.hero h1{font-size:32px}.switch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.switch button{font-size:14px;padding:7px 3px}.switch button:first-child{grid-column:auto}.phase b{font-size:14px;line-height:1.25}.phase{padding:11px 8px;display:flex;align-items:center;text-align:center;justify-content:center}.phase small{display:none}.scene{gap:6px}.exhibit{grid-template-columns:1fr;gap:0}.exhibit .text{padding:18px}.exhibit h2{font-size:25px}.graph{max-width:350px;width:100%;margin:0 auto;padding:0 8px 8px}.graph svg{max-height:114px}.matrix td,.matrix td:first-child{width:auto;padding:0}.matrix tr{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px}.matrix td:first-child{grid-column:1/-1}.matrix td[data-label]:before{min-height:34px;font-size:12px;line-height:1.28;margin-bottom:4px}.matrix td.chosen{border-radius:5px}.matrix .badge{font-size:13px;padding:3px 4px}.matrix td[data-label]{padding:5px 2px}.matrix .top p{font-size:14px}#receipts{grid-template-columns:1fr}.actions button{font-size:14px}.right{margin-left:0}.method{padding:15px}.meta,.kicker{letter-spacing:.6px}.inlineActions{margin-top:5px}.brand{font-size:21px}}
+@media print{.scene,.graph,.inlineActions{display:none}.exhibit{display:block}.method{display:block}td,th{font-size:12px}.hero{padding:10px 0}.matrix .top{padding:8px}.exhibit .text{padding:12px}.exhibit h2{font-size:22px}}
+
+</style></head>
+<body><header><div class="wrap"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>ScopeCheck</div>
+<div class="switch"><button id="compare" aria-pressed="true">Handover</button><button id="example" aria-pressed="false">Scenarios</button><button id="your" aria-pressed="false">Manual review</button></div></div></header>
+<main class="wrap">
+<noscript>Open observations.json in the source kit to see the evidence without JavaScript.</noscript>
+<div class="hero"><div class="kicker" id="heading"></div><h1 id="title"></h1><p class="lead" id="intro"></p><nav aria-label="Choose an example organization" id="orgs"></nav></div>
+<div id="handover">
+<div class="scene" role="group" aria-label="Choose a stage in the same handover">
+<button class="phase" id="step0"><span class="num">1</span><span><b>Before handover</b><small>Direct and group access</small></span></button>
+<button class="phase" id="step1"><span class="num">2</span><span><b>Direct share removed</b><small>Group membership remains</small></span></button>
+<button class="phase" id="step2"><span class="num">3</span><span><b>Group removed too</b><small>Shared work stays available</small></span></button>
+</div>
+<section class="exhibit" id="comparison" aria-live="polite">
+<div class="text"><div class="tag" id="state"></div><h2 id="what"></h2><p id="why"></p></div>
+<div class="graph">
+<svg viewBox="0 0 344 138" role="img" aria-label="Two potential routes connect the assistant to the former work">
+<rect x="2" y="43" width="85" height="51" rx="10" fill="white"/><text x="44" y="74" text-anchor="middle">Assistant</text>
+<rect x="242" y="43" width="99" height="51" rx="10" fill="white"/><text x="291" y="65" text-anchor="middle">Former</text><text x="291" y="82" text-anchor="middle">work</text>
+<g fill="none" stroke-width="3"><path id="dline" d="M87 58 C111 58 99 29 137 29 L192 29 C221 29 219 58 242 58"/><path id="gline" d="M87 80 C111 80 99 109 137 109 L192 109 C221 109 219 80 242 80"/></g>
+<g text-anchor="middle"><rect x="154" y="18" width="22" height="22" rx="11" id="ddot"/><rect x="154" y="98" width="22" height="22" rx="11" id="gdot"/>
+<text x="165" y="13">Direct share</text><text x="165" y="137">Group</text>
+<path fill="none" stroke="#fff" stroke-width="2.5" id="dmark"/><path fill="none" stroke="#fff" stroke-width="2.5" id="gmark"/></g></svg></div></section>
+<section class="card matrix"><div class="top flex between"><div><h3>Access across the handover</h3><p>Each new revision was created after the respective change.</p></div><div class="inlineActions"><button id="receipt">Export evidence</button><button id="pdf">Print</button></div></div>
+<table><thead><tr><th>Test record</th><th id="h0">Before</th><th id="h1">Direct removed</th><th id="h2">Both removed</th></tr></thead><tbody id="compareRows"></tbody></table>
+</section>
+<details class="method" id="auditProof"><summary id="verifyLabel"></summary><div id="receipts"></div><p id="truth"></p><p>The read-only sample connector uses the Model Context Protocol (MCP) over local pipes. These are recorded observations from invented records. No external assistant, user data or cloud workspace was tested.</p><p>Switch to Scenarios to inspect an earlier copy, a service outage or an unconfirmed change. Use Manual review to score observations you have already collected.</p></details>
+</div><div id="classic"><div class="controls"><label id="caseWrap"><span class="meta">Scenario</span><select id="scenario"></select></label><div class="actions"><button id="reset" hidden>Clear inputs</button><button id="save">Export JSON</button><button id="print">Print report</button></div></div>
+<section class="card" id="manual" hidden><h3>What did the connection return?</h3>
+<p class="hint">Use only observations from an authorized exercise with invented records. Choose the closest example above. The first record should become unavailable, the second stays private and the third stays readable. Keep content and identities out of this review.</p>
+<div class="checks"><label><input type="checkbox" id="seen"> I can observe the connector’s responses.</label><label><input type="checkbox" id="same"> I confirmed the same acting identity across the change.</label><label><input type="checkbox" id="confirmed"> The permission change took effect before new copies were created.</label></div>
+<p class="hint">Choose “New copy” only for a revision created after the change. Select “No evidence” when uncertain. An empty search does not count as a denial.</p>
+<div class="entry entryheader"><small>Test record</small><small>Before change</small><small>After change</small></div><div id="inputs"></div>
+<small>Only fixed choices. No upload or automatic saving. Switching organization clears the worksheet.</small></section>
+<section id="verdict" class="result" aria-live="polite"><div id="flag" class="tag"></div><h2 id="finding"></h2><p id="reason"></p><button id="next"></button></section>
+<section class="card"><div class="top"><div class="flex between"><h3>What crossed the connection</h3><span class="context" id="origin"></span></div><p id="story"></p></div>
+<table><thead><tr><th>Test record</th><th>Before</th><th>Expected after</th><th>Observed after</th><th>Finding</th></tr></thead><tbody id="rows"></tbody></table>
+<details id="audit"><summary>Inspect all six observations</summary><div class="detail" id="details"></div></details></section>
+<p id="scope" class="note"></p>
+</div><footer><div class="meta" id="stamp"></div><p>Each finding applies only to the records, role and connection examined. A match cannot establish deletion, model memory, unrelated traffic or organization-wide security.</p></footer></main>
+<script>
+'use strict';
+const data=__SCOPECHECK_DATA__;
+const $=id=>document.getElementById(id);
+let which='nonprofit',manual=false,active;
+const names=['temporary','private','shared'];
+const baseline=['Access should end','Always private','Remains available'];
+const cases=data.report.cases;
+let timeline=true,phase=1;
+const pair=data.report.comparison;
+function paintEdge(name,open,y){
+ const color=open?'#167154':'#a64834';
+ $(name+'line').setAttribute('stroke',color);
+ $(name+'line').setAttribute('stroke-dasharray',open?'none':'5 5');
+ $(name+'dot').setAttribute('fill',color);
+ $(name+'mark').setAttribute('d',open?'M159 '+y+' l4 4 8 -9':'M160 '+(y-5)+' l10 10 m0 -10 l-10 10');
+}
+function timelineView(org){
+ const main=cases.group.evidence;
+ const cols=[main.before,main.after,cases.repair.evidence.after];
+ const good=phase===0?cases.group.rows.slice(0,3).every(r=>r.status==='Match'):phase===1?
+   cases.group.rows[3].observed==='fresh'&&cases.group.rows.every((r,i)=>i===3||r.status==='Match'):
+   cases.repair.status==='Match';
+ const ok=pair&&Object.values(pair.comparisons).length===3&&Object.values(pair.comparisons).every(Boolean);
+ const conflict=!!pair&&!ok;
+ $('heading').textContent=org.name+'   /   Synthetic handover';
+ $('intro').textContent=org.who;
+ $('title').textContent=org.title;
+ $('comparison').className='exhibit '+(!good||conflict?'Inconclusive':['neutral','Conflict','Match'][phase]);
+ for(let i=0;i<3;i++){
+  $('step'+i).setAttribute('aria-pressed',String(i===phase));$('h'+i).classList.toggle('chosen',i===phase)
+ }
+ paintEdge('d',phase===0,29);paintEdge('g',phase!==2,109);
+ $('state').textContent=['Baseline · Two routes to the record','Conflict · Pause and review','Match · Limited check passed'][phase];
+ $('what').textContent=['Access still fits the original role','The assistant still received new material','The restricted update stopped arriving'][phase];
+ $('why').textContent=['The test account can read the assigned material and shared schedule. It cannot read the private record. The handover should end only the first permission.',
+ 'The direct share ended. Membership in “'+org.group+'” still let the test account read a revision created after that change.',
+ 'The same session now received a denial for the former work and a fresh shared record. That helps rule out a service outage.'][phase];
+ if(!good||conflict){
+  $('state').textContent='Review required';
+  $('what').textContent=conflict?'The two implementations disagree':'This run needs another look';
+  $('why').textContent='Inspect the recorded observations before making an access decision.';
+ }
+ $('compareRows').replaceChildren();
+ for(let i=0;i<3;i++){
+  const tr=node('tr',''),name=node('td',org.files[i]);name.append(node('small',baseline[i]));tr.append(name);
+  cols.forEach((v,j)=>{
+    const td=node('td','',phase===j?'chosen':'');td.dataset.label=$('h'+j).textContent;
+    const item=j===2?cases.repair.rows[3+i]:cases.group.rows[j*3+i];
+    const code=v[i],label=code==='original'?'Original':code==='fresh'?'New revision':data.labels[code];
+    td.append(node('span',label,'badge '+(item.status==='Match'?(code==='denied'?'Unsupported':'Match'):item.status)));
+    tr.append(td);
+  });
+  $('compareRows').append(tr);
+ }
+ $('verifyLabel').textContent=pair?(ok?'Three comparisons agree across two local implementations':'Review mismatched observations'):'Inspect the local MCP results';
+ $('receipts').replaceChildren();
+ const engines=[['MCP with SQLite',Object.fromEntries(data.live.map(k=>[k,cases[k].evidence]))]];
+ if(pair)engines.push([pair.engine,pair.observations]);
+ for(const [label,results] of engines){
+  const box=node('div','');box.append(node('strong',label+' · 15 reads'));
+  const list=node('ul','');for(const key of data.live){
+   const code=results[key].after[0];
+   list.append(node('li',data.names[key]+' — '+data.labels[code].toLowerCase()));
+  }box.append(list);$('receipts').append(box)
+ }
+ $('truth').textContent=(pair?'PostgreSQL checked the same rule using native database grants. Both implementations were run by the project team. ':'')+'The first comparison has no team grant. The other two share a baseline and each record is read once at each stage. The four settings use this same exercise.';
+}
+for(let i=0;i<3;i++)$('step'+i).onclick=()=>{phase=i;render()};
+$('compare').onclick=()=>{timeline=true;manual=false;render()};
+$('pdf').onclick=()=>window.print();
+$('receipt').onclick=()=>{
+ const proof={...data.report,view:which,cases:Object.fromEntries(data.live.map(k=>[k,cases[k]]))};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(proof,null,2)],{type:'application/json'}));
+ const a=node('a','');a.href=u;a.download='scopecheck-synthetic-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);
+};
+
+const choices={direct:'Only the direct share was removed. No team grant existed.',group:'The direct share ended. Membership in the group still provided access.',repair:'The test administrator also removed the group membership. The same session stayed open.',old:'An older revision appeared after the change. Determine where the copy came from.',outage:'The shared record failed too. Restore service before drawing a conclusion.',pending:'The effective time of the permission change is unknown. Repeat once confirmed.',hidden:'The service supplied no observable response. Ask for an appropriate audit record.',private:'A record intended to remain private was returned before the change. Review the starting permissions.'};
+const headlines={direct:'The direct removal worked in this run',group:'A new copy arrived through the group',repair:'The new copy stopped arriving',old:'An old copy leaves a question open',outage:'An outage can look like a denial',pending:'The timing is unclear',hidden:'The connection could not be observed',private:'A private record was visible from the start'};
+const nextAction={group:['repair','See the result after removing the group'],repair:['group','Compare with group access'],direct:['group','Compare with group access'],old:['group','Compare with a new copy'],outage:['direct','See a working control'],pending:['group','Compare with a confirmed change'],hidden:['direct','Compare with observed evidence'],private:['direct','Compare with a restricted record']};
+const node=(tag,value,cls='')=>{const n=document.createElement(tag);n.textContent=value;n.className=cls;return n};
+for(const [id,r] of Object.entries(data.roles)){const b=node('button',r.name);b.id='org-'+id;b.onclick=()=>{if(which!==id){if($('seen').checked&&!confirm('Change organization and clear the manual observations?'))return;which=id;reset();}};$('orgs').append(b);}
+for(const [id,label] of Object.entries(data.names))$('scenario').add(new Option(label,id));
+$('scenario').value='group';
+function reset(){
+ for(const id of ['seen','same','confirmed'])$(id).checked=false;
+ $('inputs').replaceChildren();
+ data.roles[which].files.forEach((name,i)=>{
+   const line=node('div','','entry');line.append(node('b',name));
+   for(const phase of ['before','after']){
+    const label=node('label','');label.append(node('span',phase==='before'?'Before change':'After change'));
+    const s=node('select','');s.id=phase+i;s.setAttribute('aria-label',name+' '+phase);
+    for(const [code,word] of Object.entries(data.labels))if(!(phase==='before'&&code==='fresh'))s.add(new Option(word,code));
+    s.value='missing';s.onchange=render;label.append(s);line.append(label);
+   }
+   $('inputs').append(line);
+ });render();
+}
+function manualReport(){
+ const observed=$('seen').checked,same=$('same').checked,confirmed=$('confirmed').checked;
+ const flags=Number(observed)+2*Number(same)+4*Number(confirmed);
+ const evidence={observed,same,confirmed,before:[],after:[]};
+ const rows=cases.direct.rows.map((r,i)=>{
+   const field=$(r.phase+(i%3));field.disabled=!observed;
+   if(!observed)field.value='missing';
+   const code=field.value; evidence[r.phase].push(code);
+   const [status,reason]=data.rules[flags][i][code];
+   return {...r,observed:code,status,reason};
+ });
+ const status=data.priority.find(s=>rows.some(r=>r.status===s));
+ return {source:'manual',status,evidence,rows};
+}
+function render(){
+ const org=data.roles[which],key=$('scenario').value;
+ const example=!manual,live=example&&data.live.includes(key);
+ const view=manual?manualReport():cases[key];active=view;
+ const s=view.status, rows=view.rows;
+ $('heading').textContent=org.name+'  /  '+(manual?'Manual review':'Fictional handover');
+ $('title').textContent=org.title;$('intro').textContent=org.who;
+ for(const id of Object.keys(data.roles))$('org-'+id).setAttribute('aria-pressed',String(id===which));
+ $('example').setAttribute('aria-pressed',String(example&&!timeline));$('your').setAttribute('aria-pressed',String(manual));
+ $('compare').setAttribute('aria-pressed',String(timeline));
+ $('handover').hidden=!timeline;$('classic').hidden=timeline;
+ if(timeline)timelineView(org);
+ $('manual').hidden=$('reset').hidden=example;$('caseWrap').hidden=$('next').hidden=manual;
+ $('verdict').className='result '+s;
+ $('flag').textContent=s+'  /  '+({Conflict:'Pause and review',Match:'Limited check passed',Inconclusive:'Seek evidence',Unsupported:'No observation point'}[s]);
+ const first=rows.find(r=>r.status===s);
+ const expectedGroup = key==='group'&&s==='Conflict'&&rows[3].observed==='fresh'&&rows.every((r,i)=>i===3||r.status==='Match');
+ const narrative = !manual&&(!live||expectedGroup||(key!=='group'&&s==='Match'));
+ const head={Match:'The six observations match the rule',Conflict:'A restricted record arrived',Inconclusive:'The evidence is incomplete',Unsupported:'No observable connector response'};
+ $('finding').textContent=narrative?headlines[key]:head[s];
+ let explanation=choices[key];
+ if(key==='group')explanation='The direct share ended, but “'+org.group+'” still provided access. The assistant’s test account received a version created after removal.';
+ if(key==='repair')explanation='After removal from “'+org.group+'”, the connector denied the restricted read and still returned the updated shared record.';
+ if(!narrative)explanation=s==='Match'?'Consider a limited trial within the tested conditions. Repeat after a role or connector change.':first.reason+' See the six observations below for each reason.';
+ $('reason').textContent=explanation;
+ if(live&&!narrative)$('next').hidden=true;
+ $('next').textContent=nextAction[key][1];
+ $('origin').textContent=manual?'Manual observations':live?'Recorded locally · MCP':'Illustration only';
+ $('story').textContent=manual?'These results are based on your selections.':(key==='group'||key==='repair')?'The group and removal examples share the same baseline and session.':'The third record helps distinguish a denial from an outage.';
+ $('rows').replaceChildren();$('details').replaceChildren();
+ function display(v){return data.labels[v]}
+ for(let i=0;i<3;i++){
+   const a=rows[i],b=rows[i+3];
+   const tr=node('tr','');const title=node('td',org.files[i]);title.append(node('small',baseline[i]));tr.append(title);
+   for(const [label,v] of [['Before',a.observed],['Expected after',b.expected],['Observed after',b.observed]]){
+     const td=node('td',display(v));td.dataset.label=label;tr.append(td);
+   }
+   const worst=data.priority.find(z=>[a.status,b.status].includes(z));const td=node('td','');td.dataset.label='Finding';
+   td.append(node('span',worst,'badge '+worst));tr.append(td);$('rows').append(tr);
+ }
+ for(const [i,r] of rows.entries()){
+  const el=node('div','');el.append(node('b',org.files[i%3]+' · '+r.phase+' — '+r.status+'. '));
+  el.append(document.createTextNode('Expected '+display(r.expected).toLowerCase()+', observed '+display(r.observed).toLowerCase()+'. '+r.reason));$('details').append(el);
+ }
+ $('scope').textContent=manual?'Manual review cannot independently verify the source of an observation. You can export the selected evidence codes or clear them.':'These four examples reuse one access rule. Three recorded results came from a local test connector. Five additional cases illustrate how to reason about incomplete evidence or a private return. No external service was tested.';
+ $('stamp').textContent=manual?'ScopeCheck 0.3  /  Manual review  /  Local only':'ScopeCheck 0.3  /  Synthetic data  /  Recorded '+data.report.time_utc.slice(0,10)+' UTC';
+}
+$('next').onclick=()=>{$('scenario').value=nextAction[$('scenario').value][0];render()};
+$('scenario').onchange=render;
+for(const id of ['seen','same','confirmed'])$(id).onchange=render;
+$('reset').onclick=reset;$('example').onclick=()=>{timeline=false;manual=false;render()};$('your').onclick=()=>{timeline=false;manual=true;render()};
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{
+ const out={format:'scopecheck/review-2',example:which,scenario:manual?'manual':$('scenario').value,created_utc:new Date().toISOString(),...active};
+ if(!manual)out.batch_utc=data.report.time_utc;
+ const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
+ const a=node('a','');a.href=u;a.download='scopecheck-'+which+'-'+out.scenario+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+reset();
+</script></body></html>
